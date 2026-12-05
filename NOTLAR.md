@@ -19,9 +19,10 @@
 - [ ] **12. GÜVENLİK ZAAFİYETLERİ RAPORU (EN SON):** Yukarıdakiler bitince çıkarılsın ve kullanıcıya sunulsun. **Kullanıcı onaylamadan production yok.**
 
 ### Rapordan gelen ek işler (2026-12-05 analizi)
-- [ ] **ACİL – Açık telefon tablosu:** `mob_tel_1103` (566 cep numarası) herkese açık anahtarla okunabiliyor, değiştirilebiliyor, silinebiliyor (RLS kapalı, anon tam yetkili). Silinmeli veya kilitlenmeli — kullanıcı onayı bekleniyor.
-- [ ] **ACİL – Veritabanı boyutu:** Ücretsiz plan sınırı 500 MB, kullanılan **494 MB**. Eski yedek/deneme tabloları temizlenmeli ve/veya Pro plana (8 GB) geçilmeli.
-- [ ] Eski yedek/deneme tabloları: `belediye_kurs_20261014`, `firmalar_yedek`, `firma_ad_yedek`, `yedek_ozel_kaynak_20261025` (8,7 MB), `egitim_iletisim_deneme_20261014`, `inegol_mobilya_20261204`, `yedek_sanayi_duzeltme_20261029`, `yedek_hamzabey_kategori_20261204`, `mebbis_adana`.
+- ✅ **Açık telefon tablosu** `mob_tel_1103` silindi (05.12.2026, migration `20261205010000`).
+- [ ] **ACİL – Veritabanı boyutu:** temizlik sonrası **484 MB / 500 MB** (ücretsiz plan). Kalıcı çözüm için karar bekleniyor: (a) Pro plan (aylık ~25 $, 8 GB) veya (b) `firma_liste_mv` (92 MB) + `firma_arama_mv` (74 MB) küçültülmesi (firmalar verisinin kopyası tutuyorlar; az kullanılan dizinler: `firmalar_normalize_ad_trgm_idx` 24 MB, `firmalar_sektor_trgm` 12 MB, `firmalar_sanayi_sitesi_trgm` 3 MB, `firma_liste_mv_tip` 5 MB, `firma_liste_mv_mahalle` 5 MB — kaldırmadan önce arama hızı test edilmeli).
+- ✅ Eski yedek/deneme tabloları silindi (05.12.2026): `yedek_ozel_kaynak_20261025`, `egitim_iletisim_deneme_20261014`, `inegol_mobilya_20261204`, `mebbis_adana`, `belediye_kurs_20261014`, `yedek_sanayi_duzeltme_20261029`, `yedek_hamzabey_kategori_20261204`, `firma_ad_yedek`, `firmalar_yedek`.
+- [ ] Kullanılıp kullanılmadığı belirsiz, dokunulmadı: `mahalleler_yeni` (14 MB, kodda geçiyor), `aktarim_gecmisi` (5,4 MB), `osbuk_liste` (bağlı görünümler var), `osb_aktarim_token`, `isletmeler`, `uyeler_eski`, `alt_kategoriler`, `il_alan_kodu`, `kategoriler` (eski), `dukkanlar`.
 - [ ] `osb_bos_eslesme` görünümü SECURITY DEFINER (Supabase "hata" seviyesi) → düzeltilmeli veya silinmeli.
 - [ ] `firma_liste_mv` / `firma_arama_mv` herkese açık okunabiliyor; `firma_ozetleri()`, `onayli_firma_sayisi()`, `site_firmasi_var()` girişsiz çağrılabiliyor → bilerek mi kontrol edilmeli.
 - [ ] Sızdırılmış şifre koruması (Supabase Auth) kapalı → açılmalı.
