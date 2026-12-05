@@ -37,8 +37,9 @@
 - ✅ **Yedek alındı:** eski Supabase projesi `adjjzjojyowyqwkjmane` (umraniyesanayisitesi.com) → `umraniye-yedek-2026-12-05.zip` (MSSQL betiği + 477 fotoğraf / 84 MB + ham JSON). Kullanıcıya gönderildi; yeri: `C:\kovan-portal\outsource`. Satırlar: firmalar 1886, ziyaretler 53709, users 11, auth_users 11, yorumlar 8, firma_ziyaretleri 18, reklamlar 1, site_icerikleri 1. Yedek için açılan geçici şifreli fonksiyon hemen silindi.
 - ✅ Kovan'ın eski projeye bağımlılığı yok (hiçbir firma fotoğrafı/reklam/içerik oradan yüklenmiyor; kontrol edildi).
 - ✅ Kod temizliği: `next.config.mjs`'ten umraniyesanayisitesi.com ve eski Supabase resim izinleri, `docs/umraniye/`, `scripts/umraniye-aktar.mjs` silindi. `outsource/` .gitignore'a eklendi. (Ümraniye ilçesi/sanayi siteleri Kovan verisidir, onlara dokunulmadı.)
-- [ ] Supabase projesini kullanıcı panelden silecek (Settings → General → Delete project).
-- [ ] Vercel'de umraniyesanayisitesi.com projesi/alan adı: Vercel ekip erişim onayı bekleniyor.
+- ✅ Kullanıcı sildi, kontrol edildi: Supabase'de yalnızca "kovan portal" projesi kaldı; Vercel'de `umraniye-sanayi-sitesi` ve `umss` projeleri silindi (kalan tek proje: `sesli-not`).
+- [ ] Vercel → Domains listesinde `umraniyesanayisitesi.com` alan adı kaydı hâlâ duruyor (hiçbir projeye bağlı değil). Kullanıcı panelden kaldırabilir. Alan adının kendisi Natro'da kayıtlı.
+- Not: Vercel'de Kovan Portal projesi henüz yok; yayın öncesi kurulacak (güvenlik raporu onayından sonra).
 
 ## 2026-12-05 - Kovan Portal Durum Raporu (analiz, değişiklik yapılmadı)
 
