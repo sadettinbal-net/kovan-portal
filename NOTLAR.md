@@ -20,7 +20,11 @@
 
 ### Rapordan gelen ek işler (2026-12-05 analizi)
 - ✅ **Açık telefon tablosu** `mob_tel_1103` silindi (05.12.2026, migration `20261205010000`).
-- [ ] **ACİL – Veritabanı boyutu:** temizlik sonrası **484 MB / 500 MB** (ücretsiz plan). Kalıcı çözüm için karar bekleniyor: (a) Pro plan (aylık ~25 $, 8 GB) veya (b) `firma_liste_mv` (92 MB) + `firma_arama_mv` (74 MB) küçültülmesi (firmalar verisinin kopyası tutuyorlar; az kullanılan dizinler: `firmalar_normalize_ad_trgm_idx` 24 MB, `firmalar_sektor_trgm` 12 MB, `firmalar_sanayi_sitesi_trgm` 3 MB, `firma_liste_mv_tip` 5 MB, `firma_liste_mv_mahalle` 5 MB — kaldırmadan önce arama hızı test edilmeli).
+- ✅ **Veritabanı boyutu (05.12.2026): 494 MB → 405 MB** (sınır 500 MB, ücretsiz plan; kullanıcı ücretsiz yolu seçti).
+  - `firma_arama_mv` sadeleştirildi: ad/sahip/hizmetler kopyaları kaldırıldı, arama bunları `firmalar`'dan okur (sonuçlar birebir aynı; "oto" araması ~50 → ~130 ms). `firma_liste_mv`'den kullanılmayan 2 dizin silindi. Migration `20261205020000`.
+  - **Asıl sebep bulundu:** pg_cron `firma-ozet-yenile` kopya tabloları 5 dakikada bir koşulsuz yeniliyordu (her seferinde ~20 sn); her yenileme boş alan bırakıyordu (`firma_liste_mv` 38 MB'lık veriye 82 MB yer kaplıyordu). Artık sadece `firmalar`'da değişiklik olunca yeniliyor (`firma_ozet_durum` tablosu, migration `20261205030000`). Zorla yenileme: `select firma_ozet_yenile(true);`
+  - Büyük aktarımlardan sonra kopya tablolar yine şişebilir → gerekirse `vacuum full public.firma_liste_mv; vacuum full public.firma_arama_mv;`
+  - Az kullanılan ama gerekli dizinlere dokunulmadı: `firmalar_normalize_ad_trgm_idx` (benzer firma uyarısı), `firmalar_sektor_trgm` / `firmalar_sanayi_sitesi_trgm` (üst menü arama kutusu bunları birlikte kullanıyor).
 - ✅ Eski yedek/deneme tabloları silindi (05.12.2026): `yedek_ozel_kaynak_20261025`, `egitim_iletisim_deneme_20261014`, `inegol_mobilya_20261204`, `mebbis_adana`, `belediye_kurs_20261014`, `yedek_sanayi_duzeltme_20261029`, `yedek_hamzabey_kategori_20261204`, `firma_ad_yedek`, `firmalar_yedek`.
 - [ ] Kullanılıp kullanılmadığı belirsiz, dokunulmadı: `mahalleler_yeni` (14 MB, kodda geçiyor), `aktarim_gecmisi` (5,4 MB), `osbuk_liste` (bağlı görünümler var), `osb_aktarim_token`, `isletmeler`, `uyeler_eski`, `alt_kategoriler`, `il_alan_kodu`, `kategoriler` (eski), `dukkanlar`.
 - [ ] `osb_bos_eslesme` görünümü SECURITY DEFINER (Supabase "hata" seviyesi) → düzeltilmeli veya silinmeli.
