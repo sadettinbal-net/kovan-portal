@@ -16,3 +16,7 @@ Bu proje iki farklı bilgisayar arasında (dükkan PC + ev laptop) GitHub üzeri
 ## İletişim
 - Her zaman Türkçe ve teknik olmayan, sade bir dille açıkla
 - Kullanıcı teknik detay istemediği sürece basit tut
+
+# YAYIN (PRODUCTION) KURALI
+- Kullanıcı güvenlik zaafiyetleri raporunu onaylamadan site production'a (yayına) ALINMAZ.
+- Güncel yapılacaklar listesi `NOTLAR.md` en üstündedir; oturum başında oku.

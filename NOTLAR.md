@@ -1,5 +1,51 @@
 # Proje Notları - Kovan Portal
 
+## 📋 YAPILACAKLAR LİSTESİ (2026-12-05'te kullanıcı belirledi)
+
+> Sıra: 1-11 arası işler yapılır → en son 12 (güvenlik raporu) çıkarılır.
+> **Kullanıcı güvenlik raporunu onaylamadan site production'a (yayına) ALINMAYACAK.**
+
+- [ ] **1. IP sınırlama:** Bir IP 24 saatte 300 istek yaparsa 24 saat engellensin. Aynı IP ikinci kez 300 ve üzerine çıkarsa kalıcı olarak engellensin. (Arama motoru botları bu sınırdan muaf tutulmalı, yoksa Google da engellenir.)
+- [ ] **2. Arama motorları:** Google, Bing, Yandex gibi arama motorlarına izin ver; `robots.txt` buna göre düzenlensin.
+- [ ] **3. Eğitim amaçlı yapay zeka botlarını engelle:** Siteyi yapay zeka eğitmek için tarayan botlar engellensin (ör. GPTBot, ClaudeBot, Google-Extended, CCBot, Bytespider, Applebot-Extended, Meta-ExternalAgent).
+- [ ] **4. Arama/sohbet amaçlı yapay zekalara izin ver:** Claude, ChatGPT gibi yapay zekalar sayfaları gezip dizine ekleyebilsin; yapay zekaya sorulduğunda Kovan Portal bulunsun (ör. OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot).
+- [ ] **5. Yönetim paneli ziyaretçi listesi:** Ziyaretçilerin IP adresi, nereden (şehir) ve hangi ülkeden geldiği gösterilsin. Listeler sayfa başına 20'şer kayıt.
+- [ ] **6. Çift kayıtları pasife çek:** Tekrarlanan firmalar/veriler `pasif` yapılsın (silinmesin). ATM'ler tek tek doğrulansın; bulunan gerçek konumlar (adres/koordinat) veritabanına eklensin. Eski `cift-kayitlar.md` listesi de bu kapsamda.
+- [ ] **7. Çift uzantılı resimler:** `public/kategori-kartlar` içindeki `atmler.jpg.jpg` gibi kopyalar doğru adlandırılsın / gereksizler temizlensin (kullanılan dosya adları kontrol edilerek).
+- [ ] **8. Geçici veritabanı fonksiyonları:** Arama yolu (search_path) ayarı eksik 26 fonksiyondan aktarım için yazılmış geçici olanlar (`tmp_inegol_decode`, `_migros_ad`, `osb_*`, `egitim_aktarim_ekle_gecici`, `hazirlik.*`, `araclar.*` vb.) canlıya alınmadan önce silinsin; kalanlara ayar eklensin.
+- [ ] **9. Firma sahibi portalı:** Firma sahiplerinin panelinde neler yapılabildiği raporlansın; kritik güvenlik açıkları kapatılsın.
+- [ ] **10. Otomatik e-posta sistemi:** Firma sahibi firma eklediğinde, sildiğinde ve yönetici panelden onayladığında / reddettiğinde otomatik e-posta gitsin.
+- [ ] **11. Kovan Portal komple analizi:** Tüm proje (kod + veritabanı + depolar) incelensin.
+- [ ] **12. GÜVENLİK ZAAFİYETLERİ RAPORU (EN SON):** Yukarıdakiler bitince çıkarılsın ve kullanıcıya sunulsun. **Kullanıcı onaylamadan production yok.**
+
+### Rapordan gelen ek işler (2026-12-05 analizi)
+- [ ] **ACİL – Açık telefon tablosu:** `mob_tel_1103` (566 cep numarası) herkese açık anahtarla okunabiliyor, değiştirilebiliyor, silinebiliyor (RLS kapalı, anon tam yetkili). Silinmeli veya kilitlenmeli — kullanıcı onayı bekleniyor.
+- [ ] **ACİL – Veritabanı boyutu:** Ücretsiz plan sınırı 500 MB, kullanılan **494 MB**. Eski yedek/deneme tabloları temizlenmeli ve/veya Pro plana (8 GB) geçilmeli.
+- [ ] Eski yedek/deneme tabloları: `belediye_kurs_20261014`, `firmalar_yedek`, `firma_ad_yedek`, `yedek_ozel_kaynak_20261025` (8,7 MB), `egitim_iletisim_deneme_20261014`, `inegol_mobilya_20261204`, `yedek_sanayi_duzeltme_20261029`, `yedek_hamzabey_kategori_20261204`, `mebbis_adana`.
+- [ ] `osb_bos_eslesme` görünümü SECURITY DEFINER (Supabase "hata" seviyesi) → düzeltilmeli veya silinmeli.
+- [ ] `firma_liste_mv` / `firma_arama_mv` herkese açık okunabiliyor; `firma_ozetleri()`, `onayli_firma_sayisi()`, `site_firmasi_var()` girişsiz çağrılabiliyor → bilerek mi kontrol edilmeli.
+- [ ] Sızdırılmış şifre koruması (Supabase Auth) kapalı → açılmalı.
+- [ ] Telefonu olmayan firmalar (%60) ve mahallesi bağlı olmayan firmalar (%65) tamamlanmalı.
+- [ ] 92 boş alt kategori (165'ten): doldurulmalı veya sitede gizlenmeli.
+- [ ] Market zincirleri eksik (CarrefourSA 0, Migros 1, A101 2, ŞOK 5). CarrefourSA sitesi Cloudflare ile otomatik erişimi engelliyor; liste kullanıcının bilgisayarındaki tarayıcıdan alınmalı.
+- [ ] 7 sponsorlu özel firmanın süresi **31.12.2026**'da bitiyor → uzatılacak mı?
+
+---
+
+## 2026-12-05 - Kovan Portal Durum Raporu (analiz, değişiklik yapılmadı)
+
+- **Firmalar:** 218.009 (26.11'de 147 bin). Onaylı 217.971, pasif 38. Kurumsal 148.123, sanayi dışı 43.506, siteli 26.380. 81 il. Sanayi sitesi 316, kategori 281.
+- **İller:** İstanbul 57.121, Ankara 17.167, İzmir 14.178, Antalya 10.241 … en az Bayburt 155, Tunceli 185, Ardahan 210.
+- **Ana gruplar:** Sağlık 64 bin (eczane 31 bin), Finans 42 bin (banka + ATM), Market & Gıda 42 bin, Turizm 21 bin, Eğitim 13 bin.
+- **Son aktarımlar:** 26.11 ~70 bin firma; 04.12 İnegöl mobilya 660 firma. 05.12 reklam alanları aç/kapa (`reklam_alani_ayarlari`).
+- **Eksikler:** telefonsuz 131.256 (%60), mahallesiz 141.489 (%65), adressiz 22.871, ilçesiz 10.542, kart fotoğraflı sadece 46.
+- **Çift kayıt:** ad+il+ilçe+kategori+adres+telefon aynı ~6.046 fazla kayıt; çoğu "ZİRAAT BANKASI ATM - ÇANKAYA" gibi ATM'ler (Çankaya'da aynı adla 135).
+- **Kullanım:** 1 üye, 1 ilan, 8 yorum, 13 reklam, 55 ziyaretçi oturumu, 205 firma üyeye bağlı (site henüz yayında değil).
+- **Veritabanı:** 494 MB / 500 MB (ücretsiz plan). En büyükler: firmalar 185 MB, firma_liste_mv 92 MB, sokaklar 91 MB, firma_arama_mv 74 MB.
+- **Güvenlik taraması (Supabase):** `mob_tel_1103` RLS kapalı (HATA), `osb_bos_eslesme` SECURITY DEFINER (HATA), 26 fonksiyonda search_path eksik, 24 tabloda RLS açık/politika yok (bilinçli: sadece sunucu erişiyor), sızdırılmış şifre koruması kapalı.
+
+---
+
 ## 2026-10-02 - Reklam Mesajları
 
 - ✅ Reklam Ver sayfasındaki "Mesaj Gönder" → `/iletisim?konu=reklam`; formda "📢 Reklam başvurusu" yazar, mesaj `iletisim_mesajlari.konu = reklam` olarak kaydedilir (migration `20261002100000_iletisim_mesaj_konu.sql`). Mesajlar tablosu açık anahtarla okunamıyor (401).
