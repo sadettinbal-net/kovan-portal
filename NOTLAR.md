@@ -5,7 +5,14 @@
 > Sıra: 1-11 arası işler yapılır → en son 12 (güvenlik raporu) çıkarılır.
 > **Kullanıcı güvenlik raporunu onaylamadan site production'a (yayına) ALINMAYACAK.**
 
-- [ ] **1. IP sınırlama:** Bir IP 24 saatte 300 istek yaparsa 24 saat engellensin. Aynı IP ikinci kez 300 ve üzerine çıkarsa kalıcı olarak engellensin. (Arama motoru botları bu sınırdan muaf tutulmalı, yoksa Google da engellenir.)
+- [x] **1. IP sınırlama (05.12.2026 yapıldı):** 24 saatte 300 istek → 24 saat engel (429 + Türkçe engel sayfası); ikinci aşım → kalıcı engel (403).
+  - Kod: `src/lib/ipSinirlama.ts`, `src/proxy.ts` (artık tüm sayfa ve API'lerde çalışıyor; derlenmiş dosyalar ve uzantılı dosyalar — robots.txt, sitemap.xml, resimler — hariç). Veritabanı: `ip_istekleri`, `ip_beyaz_liste`, `ip_istek_say()` (migration `20261205040000`); günlük temizlik cron'u `ip-istekleri-temizle` (03:40).
+  - **Sayılan:** sayfa açılışları + tarayıcı dışı programların (bot, betik, kazıyıcı) tüm istekleri. **Sayılmayan:** sitenin kendi arka plan çağrıları (Next.js önceden yükleme / site içi geçiş, bildirim, reklam, arama önerisi; tarayıcının `sec-fetch-site: same-origin` başlığıyla anlaşılır), `/api/track`, `/api/izle`, yönetim paneli. Next.js kendi önceden yükleme başlıklarını proxy'ye gelmeden siliyor; bu yüzden tarayıcı başlıkları kullanıldı.
+  - **Muaf:** ters DNS ile doğrulanmış Google / Bing / Yandex / Apple botları (kendini Googlebot diye tanıtan sahteler muaf değil) + beyaz liste.
+  - **Yönetim Paneli → 🚫 IP Engelleri:** engelli IP'ler, son 24 saatte en yoğunlar, beyaz liste (20'şer); engel kaldır, kalıcı engelle, beyaz listeye ekle.
+  - Veritabanına ulaşılamazsa site kapanmaz (istek geçer). Engelli IP'ler sunucu örneğinde 1 dk hatırlanır.
+  - Test: veritabanı fonksiyonu (3 isteklik sınırla: geçici → kalıcı → beyaz liste) ve yerelde çalışan sitede sahte sayaçla 429/403, Türkçe sayfa, JSON yanıt, sayılan/sayılmayan istekler doğrulandı. Bot doğrulaması taklit DNS ile 6/6 geçti (bu ortamda gerçek DNS yok). Yönetim paneli ekranı giriş gerektirdiği için elle denenmeli.
+  - 📌 **Yayına alırken:** (a) Vercel fonksiyon bölgesi Frankfurt (fra1) seçilmeli — veritabanı eu-central-1'de, yoksa her sayfaya ~100 ms eklenir; (b) Vercel Firewall'da ikinci katman hız sınırı kuralı açılmalı (başlık taklit eden kazıyıcılar için); (c) madde 4'teki yapay zeka arama botları (ChatGPT, Claude…) yayımladıkları IP listeleriyle doğrulanıp muaf tutulmalı, yoksa 300 sınırına takılırlar.
 - [ ] **2. Arama motorları:** Google, Bing, Yandex gibi arama motorlarına izin ver; `robots.txt` buna göre düzenlensin.
 - [ ] **3. Eğitim amaçlı yapay zeka botlarını engelle:** Siteyi yapay zeka eğitmek için tarayan botlar engellensin (ör. GPTBot, ClaudeBot, Google-Extended, CCBot, Bytespider, Applebot-Extended, Meta-ExternalAgent).
 - [ ] **4. Arama/sohbet amaçlı yapay zekalara izin ver:** Claude, ChatGPT gibi yapay zekalar sayfaları gezip dizine ekleyebilsin; yapay zekaya sorulduğunda Kovan Portal bulunsun (ör. OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot).
