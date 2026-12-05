@@ -24,8 +24,11 @@ function dagit(reklamlar: PanelliReklam[], adet: number): (SlotReklam | null)[] 
   });
 }
 
-export default function ReklamPanelleri({ konum, adet, kategori }: { konum: YanReklamKonumu; adet: number; kategori?: string }) {
+// onKapali: alan Yönetim Paneli'nden kapatıldıysa çağrılır (ör. detay sayfasındaki reklam sütunu kendini gizler)
+export default function ReklamPanelleri({ konum, adet, kategori, onKapali }: { konum: YanReklamKonumu; adet: number; kategori?: string; onKapali?: () => void }) {
   const [paneller, setPaneller] = useState<(SlotReklam | null)[] | null>(null);
+  // Alan kapalıysa hiç panel gösterilmez (ne reklam ne Google ne "Reklam Ver")
+  const [kapali, setKapali] = useState(false);
 
   useEffect(() => {
     let iptal = false;
@@ -34,7 +37,14 @@ export default function ReklamPanelleri({ konum, adet, kategori }: { konum: YanR
     fetch(`/api/reklam?${qs.toString()}`, { cache: "no-store" })
       .then((r) => r.json())
       .then((d) => {
-        if (!iptal) setPaneller(dagit(d.reklamlar || [], adet));
+        if (iptal) return;
+        if (d.kapali) {
+          setKapali(true);
+          onKapali?.();
+          return;
+        }
+        setKapali(false);
+        setPaneller(dagit(d.reklamlar || [], adet));
       })
       .catch(() => {
         if (!iptal) setPaneller(Array.from({ length: adet }, () => null));
@@ -42,7 +52,11 @@ export default function ReklamPanelleri({ konum, adet, kategori }: { konum: YanR
     return () => {
       iptal = true;
     };
+    // onKapali her çizimde yeni fonksiyon olabilir; yalnızca alan değişince yeniden sorulur
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [konum, kategori, adet]);
+
+  if (kapali) return null;
 
   return (
     <>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
+import { useOzelReklam } from "@/lib/useOzelReklam";
 
 const VideoReklam = dynamic(() => import("@/components/VideoReklam"), { ssr: false });
 
@@ -20,14 +21,24 @@ export default function VideoReklamModal({ onTamamlandi, kategori }: Props) {
     onTamamlandi();
   }, [onTamamlandi]);
 
+  // Popup reklam alanı Yönetim Paneli'nden kapatıldıysa beklemeden sayfaya geçilir
+  const { yuklendi, kapali } = useOzelReklam("popup", kategori);
   useEffect(() => {
+    if (yuklendi && kapali) tamamla();
+  }, [yuklendi, kapali, tamamla]);
+
+  useEffect(() => {
+    // Alan durumu gelmeden ya da alan kapalıyken sayaç işlemez
+    if (!yuklendi || kapali) return;
     if (kalan <= 0) {
       tamamla();
       return;
     }
     const timer = setTimeout(() => setKalan((k) => k - 1), 1000);
     return () => clearTimeout(timer);
-  }, [kalan, tamamla]);
+  }, [kalan, tamamla, yuklendi, kapali]);
+
+  if (kapali) return null;
 
   const yuzde = Math.round(((sure - kalan) / sure) * 100);
   const gecBekliyor = sure - kalan < GEC_SURESI;

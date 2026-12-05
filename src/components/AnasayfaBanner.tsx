@@ -78,9 +78,12 @@ function GoogleReklam() {
 }
 
 export default function AnasayfaBanner() {
-  const { reklam, yuklendi } = useOzelReklam("anasayfa_ust");
+  const { reklam, yuklendi, kapali } = useOzelReklam("anasayfa_ust");
   // Google reklamı yalnızca reklam çerezlerine onay verildiyse; yoksa doğrudan "Reklam Ver" yer tutucusu
   const cerezOnay = useCerezOnay();
+
+  // Yönetim Paneli'nden kapatılan alan tamamen gizlenir
+  if (kapali) return null;
 
   let icerik: React.ReactNode;
   if (!yuklendi) {

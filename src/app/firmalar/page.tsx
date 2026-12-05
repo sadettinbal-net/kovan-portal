@@ -13,6 +13,7 @@ import RightSidebarWrapper from "@/components/RightSidebarWrapper";
 import { ONE_CIKMA_EN_AZ_YORUM } from "@/lib/yorumlar";
 import { aktifKategoriler, adinKategoriIdleri, saglikUyarisi, KATEGORI_TIPI, type FirmaTipi } from "@/lib/firmaKategorileri";
 import AcilUyari from "@/components/AcilUyari";
+import SonListeKaydet from "@/components/SonListeKaydet";
 
 export const dynamic = "force-dynamic";
 
@@ -270,6 +271,10 @@ export default async function FirmalarPage(props: PageProps) {
 
   return (
     <div className="max-w-[1600px] mx-auto px-4 py-6">
+      {/* Bu listenin adresini (kategori, sayfa) hatırlar; firma detayından "Firmalar" ile buraya dönülür */}
+      <Suspense fallback={null}>
+        <SonListeKaydet />
+      </Suspense>
       <div className="flex flex-col md:flex-row gap-4">
         <Suspense fallback={<div className="w-64 animate-pulse bg-gray-200 rounded-lg h-96" />}>
           {/* Bir sanayi sitesi seçiliyken sağda ve solda 3'er reklam paneli (Reklam Yönetimi → "Sanayi sitesi sayfası");

@@ -27,6 +27,7 @@ function ozelDurumYazisi(d: OzelDurum, bitis?: string | null): string {
 }
 import SosyalIkon from '@/components/SosyalIkon';
 import ReklamGorseli, { YAZI_KONUMLARI, YAZI_RENKLERI, YAZI_BOYUTLARI, YAZI_YONLERI } from '@/components/ReklamGorseli';
+import ReklamAlanlariAcKapa from '@/components/admin/ReklamAlanlariAcKapa';
 
 import { ADMIN_EMAILS } from '@/lib/admin';
 import { aktifKategoriler } from '@/lib/firmaKategorileri';
@@ -900,6 +901,12 @@ function ReklamYonetimi({ varsayilanBaslik = '', onFirmaYonetimi, onFirmaDuzenle
           <p className="mt-2 text-[11px] text-gray-500">Şu an özel firma yok.</p>
         )}
       </div>
+
+      {/* Reklam alanlarını tek tek (ya da hepsini) açıp kapatma */}
+      <ReklamAlanlariAcKapa
+        adlar={KONUM_ADLARI}
+        aktifSayilari={reklamlar.reduce<Record<string, number>>((t, r) => { if (r.aktif) t[r.konum] = (t[r.konum] || 0) + 1; return t; }, {})}
+      />
 
       <p className="text-sm text-gray-500 mb-4">Kendi reklamlarınızı yükleyin. Bir alanda aktif özel reklam varsa, o alanda Google reklamı yerine sizinki gösterilir. Aynı alana birden fazla aktif reklam koyarsanız sırayla (dönüşümlü) gösterilir.</p>
 

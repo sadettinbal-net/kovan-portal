@@ -95,11 +95,11 @@ export default function SidebarClient({ iller, sanayiSiteleri, kategoriSayilariP
   }, []);
 
   // Yöneticinin tanımladığı kenar çubuğu reklamı (varsa Google yerine bu gösterilir)
-  const { reklam: sbReklam, yuklendi: sbYuklendi } = useOzelReklam("sidebar", activeKategori || undefined);
+  const { reklam: sbReklam, yuklendi: sbYuklendi, kapali: sbKapali } = useOzelReklam("sidebar", activeKategori || undefined);
   const sitePanelleri = ekReklamKonumu === "site_sol" || ekReklamKonumu === "tip_sol" || ekReklamKonumu === "firmalar_sol"; // sanayi sitesi / Sanayi Dışı / Kurumsal / Firmalar sayfası: genel kutu gizli, 3 panel var
   const sbPushed = useRef(false);
   useEffect(() => {
-    if (sitePanelleri || !sbYuklendi || sbReklam) return;
+    if (sitePanelleri || !sbYuklendi || sbKapali || sbReklam) return;
     if (sbPushed.current) return;
     sbPushed.current = true;
     try {
@@ -107,7 +107,7 @@ export default function SidebarClient({ iller, sanayiSiteleri, kategoriSayilariP
     } catch {
       // AdSense scripti henüz yüklenmedi
     }
-  }, [sitePanelleri, sbYuklendi, sbReklam]);
+  }, [sitePanelleri, sbYuklendi, sbKapali, sbReklam]);
 
   const kategoriSayilari = activeSite ? (kategoriSayilariPerSite[activeSite] || {}) : {};
   const gorunurKategoriler = activeSite
@@ -272,7 +272,8 @@ export default function SidebarClient({ iller, sanayiSiteleri, kategoriSayilariP
       {/* Reklamlar kaydırırken ekranda sabit kalır */}
       <SabitReklamAlani>
       {/* Reklam Alanı (özel reklam varsa Google yerine o gösterilir); sanayi sitesi sayfasında yerine site panelleri çıkar */}
-      {!sitePanelleri && (
+      {/* "Sol menü reklam kutusu" Yönetim Paneli'nden kapatıldıysa kutu hiç görünmez */}
+      {!sitePanelleri && !sbKapali && (
       <div className="bg-white rounded-lg border border-[#dde3ec] overflow-hidden">
         <div className="bg-gray-100 text-gray-500 px-3 py-1.5 font-semibold text-xs text-center border-b border-[#dde3ec]">
           Reklam

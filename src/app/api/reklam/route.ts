@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { REKLAM_KONUMLARI, kapaliReklamAlanlari, alanKapaliMi } from '@/lib/reklamAlanlari';
 
 // Her istekte canlı DB'den okunmalı; asla cache'lenmemeli.
 // (Silinen/pasifleştirilen reklamın gösterilmeye devam etmesini önler.)
@@ -24,25 +25,28 @@ function adminClient() {
   );
 }
 
-const KONUMLAR = ['video', 'sidebar', 'popup', 'anasayfa_ust', 'anasayfa_sol', 'anasayfa_sag', 'detay_sol', 'detay_sag', 'site_sol', 'site_sag', 'tip_sol', 'tip_sag', 'firmalar_sol', 'firmalar_sag', 'ozel_sol', 'ozel_sag'];
-
 // Public: bir alandaki (konum) yayında olan özel reklamları döndürür.
+// Alan Yönetim Paneli'nden kapatıldıysa { kapali: true } döner; sayfa o alanı tamamen gizler (Google reklamı / "Reklam Ver" de çıkmaz).
 // "Yayında" = aktif + (başlangıç tarihi geçmiş/boş) + (bitiş tarihi gelmemiş/boş)
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const konum = searchParams.get('konum');
   const kategori = (searchParams.get('kategori') || '').trim();
-  if (!konum || !KONUMLAR.includes(konum)) {
+  if (!konum || !REKLAM_KONUMLARI.includes(konum)) {
     return jsonNoStore({ reklamlar: [] });
   }
 
   const supabase = adminClient();
-  const { data, error } = await supabase
+  const [kapalilar, { data, error }] = await Promise.all([
+    kapaliReklamAlanlari(),
+    supabase
     .from('reklamlar')
     .select('id, baslik, gorsel_url, link_url, kategori, baslangic_tarihi, bitis_tarihi, yazi, yazi_konum, yazi_renk, yazi_boyut, yazi_yon, yazi_x, yazi_y, yazi_aci, yazi_yay, panel')
     .eq('konum', konum)
-    .eq('aktif', true);
+    .eq('aktif', true),
+  ]);
 
+  if (alanKapaliMi(kapalilar, konum)) return jsonNoStore({ reklamlar: [], kapali: true });
   if (error || !data) return jsonNoStore({ reklamlar: [] });
 
   const simdi = Date.now();

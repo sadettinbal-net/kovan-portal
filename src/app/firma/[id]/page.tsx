@@ -18,6 +18,7 @@ import { firmaSaglikUyarisi } from "@/lib/firmaKategorileri";
 import AcilUyari from "@/components/AcilUyari";
 import TemsiliEtiket from "@/components/TemsiliEtiket";
 import TelefonEkleKutusu from "@/components/TelefonEkleKutusu";
+import ListeyeDonLink from "@/components/ListeyeDonLink";
 
 export const dynamic = "force-dynamic";
 
@@ -84,13 +85,19 @@ export default async function FirmaDetay({ params }: PageProps) {
   return (
     <YanReklamCercevesi kategori={firma.sektor || undefined}>
     <div className="max-w-4xl mx-auto px-4 py-6">
-      <nav className="text-sm text-gray-500 mb-4">
-        <Link href="/" className="hover:text-[#1a3a6b]">{t.breadHome}</Link>
-        <span className="mx-2">›</span>
-        <Link href="/firmalar" className="hover:text-[#1a3a6b]">{t.breadCompanies}</Link>
-        <span className="mx-2">›</span>
-        <span className="text-gray-700">{firma.ad}</span>
-      </nav>
+      {/* "Firmalar" ve "← Listeye dön": ziyaretçi hangi listeden (kategori, sayfa) geldiyse oraya döner */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <nav className="text-sm text-gray-500">
+          <Link href="/" className="hover:text-[#1a3a6b]">{t.breadHome}</Link>
+          <span className="mx-2">›</span>
+          <ListeyeDonLink className="hover:text-[#1a3a6b]">{t.breadCompanies}</ListeyeDonLink>
+          <span className="mx-2">›</span>
+          <span className="text-gray-700">{firma.ad}</span>
+        </nav>
+        <ListeyeDonLink yalnizcaKayitliysa className="text-sm text-[#1a3a6b] hover:underline whitespace-nowrap">
+          ← Listeye dön
+        </ListeyeDonLink>
+      </div>
 
       <div className="bg-white rounded-xl border border-[#dde3ec] overflow-hidden shadow-sm mb-6">
         {sponsorluMu(firma) && (

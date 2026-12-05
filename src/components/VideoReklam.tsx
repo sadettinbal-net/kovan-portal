@@ -22,7 +22,7 @@ export default function VideoReklam({
   kategori?: string;
 } = {}) {
   // Yöneticinin tanımladığı özel reklam (varsa Google yerine bu gösterilir)
-  const { reklam, yuklendi } = useOzelReklam(konum, kategori);
+  const { reklam, yuklendi, kapali } = useOzelReklam(konum, kategori);
   const pushed = useRef(false);
   const insRef = useRef<HTMLModElement>(null);
   // Google reklamı yalnızca reklam çerezlerine onay verildiyse gösterilir (KVKK)
@@ -30,7 +30,7 @@ export default function VideoReklam({
 
   useEffect(() => {
     // Sadece özel reklam YOKKEN, veri yüklendiğinde ve çerez onayı varsa Google reklamını tetikle
-    if (!yuklendi || reklam || cerezOnay !== "kabul") return;
+    if (!yuklendi || kapali || reklam || cerezOnay !== "kabul") return;
     if (pushed.current) return;
     // Bu reklam alanı zaten doldurulmuşsa tekrar isteme (aksi halde AdSense
     // "All 'ins' elements ... already have ads" hatası verir; ör. geliştirme modunda çift çalışan effect)
@@ -42,10 +42,12 @@ export default function VideoReklam({
     } catch {
       // AdSense scripti henüz yüklenmedi veya alan doldurulamadı
     }
-  }, [yuklendi, reklam, cerezOnay]);
+  }, [yuklendi, kapali, reklam, cerezOnay]);
 
   // Veri gelene kadar boş (yanıp sönmeyi önler)
   if (!yuklendi) return null;
+  // Yönetim Paneli'nden kapatılan alan tamamen gizlenir
+  if (kapali) return null;
 
   // ─── Yöneticinin özel reklamı ───────────────────────────────────────────
   if (reklam) {

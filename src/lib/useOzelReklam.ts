@@ -9,10 +9,13 @@ export type SlotReklam = {
 } & ReklamYazisi;
 
 // Bir reklam alanı (konum) için aktif özel reklamı getirir.
+// Alan kapalıysa kapali: true döner.
 // Birden fazla aktif reklam varsa her yüklemede rastgele biri seçilir (rotation).
 export function useOzelReklam(konum: "video" | "sidebar" | "popup" | "anasayfa_ust", kategori?: string) {
   const [reklam, setReklam] = useState<SlotReklam | null>(null);
   const [yuklendi, setYuklendi] = useState(false);
+  // Alan Yönetim Paneli'nden kapatıldıysa true: bileşen hiçbir şey göstermez (Google reklamı da yok)
+  const [kapali, setKapali] = useState(false);
 
   useEffect(() => {
     let iptal = false;
@@ -22,6 +25,7 @@ export function useOzelReklam(konum: "video" | "sidebar" | "popup" | "anasayfa_u
       .then((r) => r.json())
       .then((d) => {
         if (iptal) return;
+        setKapali(!!d.kapali);
         const liste: SlotReklam[] = d.reklamlar || [];
         if (liste.length > 0) {
           setReklam(liste[Math.floor(Math.random() * liste.length)]);
@@ -36,7 +40,7 @@ export function useOzelReklam(konum: "video" | "sidebar" | "popup" | "anasayfa_u
     };
   }, [konum, kategori]);
 
-  return { reklam, yuklendi };
+  return { reklam, yuklendi, kapali };
 }
 
 // Tıklanma sayacını artırır (sayfa geçişini engellemez)
