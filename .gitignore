@@ -51,3 +51,6 @@ database/check-all-adana-mahalleler.js
 
 # arka plan sunucu kaydi
 sunucu.log
+
+# Yerel yedekler (kişisel veri içerir, GitHub'a gitmez)
+outsource/

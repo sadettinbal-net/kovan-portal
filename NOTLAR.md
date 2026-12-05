@@ -32,6 +32,14 @@
 
 ---
 
+## 2026-12-05 - Eski Ümraniye projesi kaldırma
+
+- ✅ **Yedek alındı:** eski Supabase projesi `adjjzjojyowyqwkjmane` (umraniyesanayisitesi.com) → `umraniye-yedek-2026-12-05.zip` (MSSQL betiği + 477 fotoğraf / 84 MB + ham JSON). Kullanıcıya gönderildi; yeri: `C:\kovan-portal\outsource`. Satırlar: firmalar 1886, ziyaretler 53709, users 11, auth_users 11, yorumlar 8, firma_ziyaretleri 18, reklamlar 1, site_icerikleri 1. Yedek için açılan geçici şifreli fonksiyon hemen silindi.
+- ✅ Kovan'ın eski projeye bağımlılığı yok (hiçbir firma fotoğrafı/reklam/içerik oradan yüklenmiyor; kontrol edildi).
+- ✅ Kod temizliği: `next.config.mjs`'ten umraniyesanayisitesi.com ve eski Supabase resim izinleri, `docs/umraniye/`, `scripts/umraniye-aktar.mjs` silindi. `outsource/` .gitignore'a eklendi. (Ümraniye ilçesi/sanayi siteleri Kovan verisidir, onlara dokunulmadı.)
+- [ ] Supabase projesini kullanıcı panelden silecek (Settings → General → Delete project).
+- [ ] Vercel'de umraniyesanayisitesi.com projesi/alan adı: Vercel ekip erişim onayı bekleniyor.
+
 ## 2026-12-05 - Kovan Portal Durum Raporu (analiz, değişiklik yapılmadı)
 
 - **Firmalar:** 218.009 (26.11'de 147 bin). Onaylı 217.971, pasif 38. Kurumsal 148.123, sanayi dışı 43.506, siteli 26.380. 81 il. Sanayi sitesi 316, kategori 281.
