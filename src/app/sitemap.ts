@@ -1,39 +1,39 @@
-import { MetadataRoute } from "next";
-import { supabase } from "@/lib/supabase";
+import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
+import { sitemapFirmalari, sitemapSayisi } from "@/lib/sitemapAyarlari";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = SITE_URL;
+// Site haritaları: /sitemap/0.xml, /sitemap/1.xml, … (her biri en fazla 45.000 adres; robots.txt hepsini listeler)
+// Firma adresleri sitenin asıl firma sayfasıdır: /firma/[id]
 
-  const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, priority: 1.0, changeFrequency: "daily" },
-    { url: `${baseUrl}/firmalar`, priority: 0.9, changeFrequency: "daily" },
-    { url: `${baseUrl}/ilanlar`, priority: 0.8, changeFrequency: "daily" },
-    { url: `${baseUrl}/nobetci-eczaneler`, priority: 0.8, changeFrequency: "daily" },
-    { url: `${baseUrl}/firma-ekle`, priority: 0.6, changeFrequency: "monthly" },
-    { url: `${baseUrl}/iletisim`, priority: 0.5, changeFrequency: "monthly" },
-  ];
+export const dynamic = "force-dynamic";
 
-  // Supabase tek sorguda en fazla 1000 satır döndürür; bütün firmalar 1000'lik parçalarla çekilir
-  const firmalar: { id: number; created_at: string | null }[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data } = await supabase
-      .from("firmalar")
-      .select("id, created_at")
-      .eq("onay_durumu", "onaylandi")
-      .not("ad", "ilike", "(Firma%")
-      .order("id")
-      .range(from, from + 999);
-    firmalar.push(...(data || []));
-    if (!data || data.length < 1000) break;
-  }
+export async function generateSitemaps() {
+  const adet = await sitemapSayisi();
+  return Array.from({ length: adet }, (_, id) => ({ id }));
+}
 
-  const firmaPages: MetadataRoute.Sitemap = firmalar.map((f) => ({
-    url: `${baseUrl}/firmalar/${f.id}`,
-    lastModified: f.created_at ? new Date(f.created_at) : new Date(),
+export default async function sitemap(props: { id: Promise<string> }): Promise<MetadataRoute.Sitemap> {
+  const parca = Number(await props.id) || 0;
+
+  const sabitSayfalar: MetadataRoute.Sitemap =
+    parca === 0
+      ? [
+          { url: SITE_URL, priority: 1.0, changeFrequency: "daily" },
+          { url: `${SITE_URL}/firmalar`, priority: 0.9, changeFrequency: "daily" },
+          { url: `${SITE_URL}/ilanlar`, priority: 0.8, changeFrequency: "daily" },
+          { url: `${SITE_URL}/nobetci-eczaneler`, priority: 0.8, changeFrequency: "daily" },
+          { url: `${SITE_URL}/firma-ekle`, priority: 0.6, changeFrequency: "monthly" },
+          { url: `${SITE_URL}/iletisim`, priority: 0.5, changeFrequency: "monthly" },
+        ]
+      : [];
+
+  const firmalar = await sitemapFirmalari(parca);
+  const firmaSayfalari: MetadataRoute.Sitemap = firmalar.map((f) => ({
+    url: `${SITE_URL}/firma/${f.id}`,
+    ...(f.tarih ? { lastModified: f.tarih } : {}),
     priority: 0.7,
     changeFrequency: "weekly" as const,
   }));
 
-  return [...staticPages, ...firmaPages];
+  return [...sabitSayfalar, ...firmaSayfalari];
 }

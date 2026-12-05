@@ -19,11 +19,58 @@ import AcilUyari from "@/components/AcilUyari";
 import TemsiliEtiket from "@/components/TemsiliEtiket";
 import TelefonEkleKutusu from "@/components/TelefonEkleKutusu";
 import ListeyeDonLink from "@/components/ListeyeDonLink";
+import type { Metadata } from "next";
+import { SITE_ADI } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+}
+
+// Arama motorlarında ve yapay zeka aramalarında görünecek başlık / açıklama
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const id = parseInt((await params).id);
+  if (!Number.isFinite(id)) return { title: `Firma bulunamadı | ${SITE_ADI}`, robots: { index: false } };
+  const { data: firma } = await supabase
+    .from("firmalar")
+    .select("ad, sektor, sanayi_sitesi, adres, il_adi, ilce_adi, aciklama, onay_durumu, fotograf_url")
+    .eq("id", id)
+    .single();
+  if (!firma) return { title: `Firma bulunamadı | ${SITE_ADI}`, robots: { index: false } };
+
+  const bolge = [firma.ilce_adi, firma.il_adi].filter(Boolean).join(" / ");
+  const title = `${firma.ad}${bolge ? ` - ${bolge}` : ""} | ${SITE_ADI}`;
+  const aciklama = (firma.aciklama as string | null)?.trim();
+  const description = (
+    aciklama ||
+    [
+      firma.ad,
+      firma.sektor ? `${firma.sektor} alanında hizmet veriyor.` : null,
+      firma.sanayi_sitesi ? `${firma.sanayi_sitesi}.` : null,
+      firma.adres ? `Adres: ${firma.adres}.` : bolge ? `Konum: ${bolge}.` : null,
+      "Telefon, adres, yol tarifi ve müşteri yorumları Kovan Portal'da.",
+    ]
+      .filter(Boolean)
+      .join(" ")
+  ).slice(0, 300);
+  const herkeseAcik = firma.onay_durumu === "onaylandi";
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/firma/${id}` },
+    robots: herkeseAcik ? undefined : { index: false, follow: false },
+    openGraph: {
+      title,
+      description,
+      url: `/firma/${id}`,
+      siteName: SITE_ADI,
+      type: "website",
+      locale: "tr_TR",
+      ...(firma.fotograf_url ? { images: [firma.fotograf_url as string] } : {}),
+    },
+  };
 }
 
 function normalizeUrl(url: string): string {

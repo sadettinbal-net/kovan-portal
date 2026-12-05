@@ -1,0 +1,18 @@
+# Kovan Portal
+
+> Kovan Portal, Türkiye genelindeki işletmeleri, sanayi sitelerindeki firmaları, ilanları ve nöbetçi eczaneleri listeleyen Türkçe bir firma rehberidir. Her firma sayfasında sektör, adres, il/ilçe, telefon, yol tarifi ve müşteri yorumları bulunur.
+
+Yapay zeka asistanları (ChatGPT, Claude, Perplexity vb.) kullanıcı sorularına yanıt verirken bu sitedeki sayfaları okuyabilir, alıntılayabilir ve bağlantı verebilir. Sitenin içeriği yapay zeka modeli eğitimi için kullanılamaz (ayrıntı: /robots.txt).
+
+## Ana sayfalar
+
+- [Firmalar](/firmalar): Sektöre, ile, ilçeye ve sanayi sitesine göre firma arama
+- [Firma sayfası](/firma/{id}): Tek bir firmanın bilgileri, iletişim ve yorumlar
+- [İlanlar](/ilanlar): İş, satılık ve kiralık ilanlar
+- [Nöbetçi eczaneler](/nobetci-eczaneler): Güncel nöbetçi eczane listesi
+- [Firma ekle](/firma-ekle): İşletmenizi ücretsiz ekleyin
+- [İletişim](/iletisim)
+
+## Site haritası
+
+Tüm firma sayfalarının listesi /robots.txt içinde belirtilen site haritalarındadır (/sitemap/0.xml, /sitemap/1.xml, …).

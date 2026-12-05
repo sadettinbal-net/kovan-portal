@@ -1,17 +1,28 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { dogrulanmisYapayZekaAramaBotuMu, egitimBotuMu } from '@/lib/botlar';
 import { dogrulanmisAramaMotoruMu, engelYaniti, ipIstekSay, istemciIp, onbellektekiEngel, sayilmazMi } from '@/lib/ipSinirlama';
 
 export async function proxy(request: NextRequest) {
   const yol = request.nextUrl.pathname;
+  const ua = request.headers.get('user-agent');
+
+  // 0) Yapay zeka EĞİTİM botları reddedilir (robots.txt'de de yasak; ayrıntı: src/lib/botlar.ts)
+  if (egitimBotuMu(ua)) {
+    return new Response('Bu sitenin içeriği yapay zeka eğitimi için kullanılamaz. / AI training crawlers are not allowed.', {
+      status: 403,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+    });
+  }
 
   // 1) IP sınırlama (24 saatte 300 istek; ayrıntı: src/lib/ipSinirlama.ts)
+  //    Doğrulanmış arama motorları ve yapay zeka arama botları (ChatGPT, Claude, Perplexity) sayılmaz.
   const ip = istemciIp(request);
   if (ip) {
     if (!sayilmazMi(request)) {
-      const ua = request.headers.get('user-agent');
-      if (!(await dogrulanmisAramaMotoruMu(ip, ua))) {
+      const muaf = (await dogrulanmisAramaMotoruMu(ip, ua)) || (await dogrulanmisYapayZekaAramaBotuMu(ip, ua));
+      if (!muaf) {
         const durum = await ipIstekSay(ip, yol, ua);
         if (durum.durum !== 'izin') return engelYaniti(durum, yol.startsWith('/api/'));
       }
