@@ -29,24 +29,8 @@ body {
   display: none;
 }
 
-/* Kategori kartlarındaki alt kategori etiketleri: sağdan sola sürekli kayan şerit.
-   İçerik iki kez basılır, şerit yarısı kadar kaydırılınca başa sarar; üstüne gelince durur. */
-@keyframes kategori-kayan {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.kayan-serit {
-  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-}
-.kayan-serit-ic {
-  animation: kategori-kayan var(--kayan-sure, 30s) linear infinite;
-}
-.kayan-serit:hover .kayan-serit-ic,
-.kayan-serit:focus-within .kayan-serit-ic {
-  animation-play-state: paused;
-}
-@media (prefers-reduced-motion: reduce) {
-  .kayan-serit { mask-image: none; overflow-x: auto; }
-  .kayan-serit-ic { animation: none; }
-  .kayan-serit-ic > [aria-hidden="true"] { display: none; }
+/* Kategori kartındaki "+N kategori" listesi açılırken yukarıdan aşağı süzülür */
+@keyframes kategoriAcilir {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
