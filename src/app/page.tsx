@@ -14,8 +14,9 @@ import { supabase } from "@/lib/supabase";
 import { Suspense } from "react";
 import { onayliFirmaOzetleri, sanayiSiteleriOzeti } from "@/lib/sanayiSiteleri";
 import { aktifSponsorlar } from "@/lib/ozelFirma";
-import KategoriGruplari from "@/components/KategoriGruplari";
-import { grupOzetleri } from "@/lib/kategoriGruplari";
+import KategoriKartlari from "@/components/KategoriGruplari";
+import KategoriSekmeleri from "@/components/KategoriSekmeleri";
+import { anaKategoriKartlari, kategoriAdetleri, sanayiKartlari, type KategoriKarti } from "@/lib/kategoriGruplari";
 import { aktifKategoriler } from "@/lib/firmaKategorileri";
 import { getKategoriResim } from "@/lib/kategoriResim";
 
@@ -32,7 +33,9 @@ export default async function Home() {
     { data: sonFirmalar },
     { data: count },
     kategoriListesi,
-    { data: kategoriAdetleri },
+    siteliAdetleri,
+    sitesizAdetleri,
+    kurumsalAdetleri,
   ] = await Promise.all([
     onayliFirmaOzetleri().then(sanayiSiteleriOzeti),
     // Özel Firmalar: sadece süresi devam eden sponsorlu firmalar. 6'dan fazlaysa her açılışta karışık 6 tanesi
@@ -51,21 +54,32 @@ export default async function Home() {
     // tarayıp zaman aşımına uğruyor ve sayaç 0 görünüyordu; bu fonksiyon indeksle hızlı sayar
     // (supabase/migrations/20261127020000_onayli_firma_sayisi.sql).
     supabase.rpc("onayli_firma_sayisi"),
-    // Kategoriler bölümü: sanayi kategorileri ve her birindeki sanayi sitesi firması sayısı
+    // Kategoriler bölümü: kategoriler ve her firma tipinde kategori başına firma sayısı (5 dk önbellekli)
     aktifKategoriler(supabase),
-    supabase.rpc("firma_kategori_adetleri", { p: { firma_tipi: "siteli" } }),
+    kategoriAdetleri("siteli"),
+    kategoriAdetleri("sitesiz"),
+    kategoriAdetleri("kurumsal"),
   ]);
-  const kategoriSayilari = new Map<number, number>(
-    Object.entries((kategoriAdetleri || {}) as Record<string, number>).map(([id, adet]) => [Number(id), Number(adet)])
-  );
-  // Kart resmi: grubun seçili kategorisinin resmi; yoksa resmi olan en kalabalık kategorisinin
-  const kategoriGruplari = grupOzetleri(kategoriListesi, kategoriSayilari).map((g) => {
-    const VARSAYILAN = "/kart-varsayilan.png";
-    const secili = kategoriListesi.find((k) => k.id === g.resimKategoriId);
-    const adaylar = [...(secili ? [secili.ad] : []), ...g.kategoriler.map((k) => k.ad)];
-    const resim = adaylar.map(getKategoriResim).find((r) => r !== VARSAYILAN) ?? VARSAYILAN;
-    return { ...g, resim };
-  });
+  // Kart resmi: adaylardan resmi olan ilk kategorinin resmi (yoksa varsayılan kart resmi)
+  const VARSAYILAN_RESIM = "/kart-varsayilan.png";
+  const resimli = (kartlar: KategoriKarti[]) =>
+    kartlar.map((k) => ({
+      ...k,
+      resim: k.resimAdaylari.map(getKategoriResim).find((r) => r !== VARSAYILAN_RESIM) ?? VARSAYILAN_RESIM,
+    }));
+  const kategoriSekmeleri = [
+    { anahtar: "siteli", ad: "Sanayi Sitesi", kartlar: resimli(sanayiKartlari(kategoriListesi, siteliAdetleri)) },
+    { anahtar: "sitesiz", ad: "Sanayi Dışı", kartlar: resimli(anaKategoriKartlari(kategoriListesi, "sanayi_disi", sitesizAdetleri)) },
+    { anahtar: "kurumsal", ad: "Kurumsal", kartlar: resimli(anaKategoriKartlari(kategoriListesi, "kurumsal", kurumsalAdetleri)) },
+  ].map((s) => ({
+    anahtar: s.anahtar,
+    ad: s.ad,
+    firmaSayisi: s.kartlar.reduce((t, k) => t + k.firmaSayisi, 0),
+    // Sanayi kartları grup olduğu için alt kategorileri sayılır; diğerlerinde ana kategori + alt kategoriler
+    kategoriSayisi: s.kartlar.reduce((t, k) => t + (s.anahtar === "siteli" ? k.kategoriSayisi : 1 + k.kategoriSayisi), 0),
+    hepsiUrl: `/firmalar?firma_tipi=${s.anahtar}`,
+    icerik: <KategoriKartlari kartlar={s.kartlar} />,
+  }));
   // Sadece ana siteler (başka bir sitenin içinde olmayanlar); sayılarına alt siteler dahil
   // Henüz firması olmayan siteler anasayfada gösterilmez (hepsi "Tüm sanayi siteleri" sayfasında)
   const sanayiSiteleri = tumSiteler.filter((s) => s.ustId === null && s.toplamFirma > 0).slice(0, ANASAYFA_SITE_SAYISI);
@@ -114,7 +128,7 @@ export default async function Home() {
               </Link>
             </section>
 
-            <KategoriGruplari gruplar={kategoriGruplari} />
+            <KategoriSekmeleri sekmeler={kategoriSekmeleri} />
 
             <section>
               <div className="flex items-center justify-between mb-3">
