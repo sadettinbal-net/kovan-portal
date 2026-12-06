@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { KategoriKarti } from "@/lib/kategoriGruplari";
@@ -15,6 +16,51 @@ function okunurAd(ad: string) {
     .replace(/ Ve /g, " ve ");
 }
 
+type Etiket = KategoriKarti["etiketler"][number];
+
+const etiketSinifi =
+  "flex-shrink-0 whitespace-nowrap text-xs leading-snug bg-[#f4f6f9] text-gray-700 border border-[#e3e8ef] rounded-md px-2 py-1 hover:bg-[#1a3a6b] hover:text-white hover:border-[#1a3a6b] transition-colors";
+
+// Kartın içindeki alt kategoriler: hepsi tek satırda sağdan sola kayar, üstüne gelince durur
+function KayanEtiketler({ etiketler }: { etiketler: Etiket[] }) {
+  if (etiketler.length === 1) {
+    const e = etiketler[0];
+    return (
+      <div className="relative z-10 mt-3 flex">
+        <Link href={e.url} className={etiketSinifi}>
+          {okunurAd(e.ad)} <span className="opacity-60">({sayi(e.firmaSayisi)})</span>
+        </Link>
+      </div>
+    );
+  }
+
+  // Az etiket varsa şerit kartı doldursun diye liste tekrarlanır
+  let tur = etiketler;
+  while (tur.length < 6) tur = tur.concat(etiketler);
+  // Her kartta aynı hız (~40 px/sn): şerit genişliği yazı uzunluğundan tahmin edilir
+  const genislik = tur.reduce((t, e) => t + (okunurAd(e.ad).length + sayi(e.firmaSayisi).length + 3) * 6.5 + 24, 0);
+  const sure = `${Math.max(12, Math.round(genislik / 40))}s`;
+
+  const grup = (gizli: boolean) => (
+    <div className="flex gap-1.5 pr-1.5" aria-hidden={gizli || undefined}>
+      {tur.map((e, i) => (
+        <Link key={`${e.anahtar}-${i}`} href={e.url} tabIndex={gizli ? -1 : undefined} className={etiketSinifi}>
+          {okunurAd(e.ad)} <span className="opacity-60">({sayi(e.firmaSayisi)})</span>
+        </Link>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="kayan-serit relative z-10 mt-3 overflow-hidden">
+      <div className="kayan-serit-ic flex w-max" style={{ "--kayan-sure": sure } as CSSProperties}>
+        {grup(false)}
+        {grup(true)}
+      </div>
+    </div>
+  );
+}
+
 // Kategoriler bölümündeki bir sekmenin kart ızgarası
 export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti & { resim: string })[] }) {
   if (kartlar.length === 0) {
@@ -24,8 +70,6 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
       {kartlar.map((k) => {
-        const ilkUc = k.etiketler.slice(0, 3);
-        const kalan = k.etiketler.length - ilkUc.length;
         return (
           <div
             key={k.anahtar}
@@ -74,24 +118,7 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
                 {okunurAd(k.ad)}
               </Link>
 
-              {ilkUc.length > 0 && (
-                <div className="relative z-10 mt-3 flex flex-wrap gap-1.5">
-                  {ilkUc.map((e) => (
-                    <Link
-                      key={e.anahtar}
-                      href={e.url}
-                      className="text-xs leading-snug bg-[#f4f6f9] text-gray-700 border border-[#e3e8ef] rounded-md px-2 py-1 hover:bg-[#1a3a6b] hover:text-white hover:border-[#1a3a6b] transition-colors"
-                    >
-                      {okunurAd(e.ad)} <span className="opacity-60">({sayi(e.firmaSayisi)})</span>
-                    </Link>
-                  ))}
-                  {kalan > 0 && (
-                    <Link href={k.url} className="text-xs leading-snug text-[#1a3a6b] font-medium px-2 py-1 hover:underline">
-                      +{kalan} kategori
-                    </Link>
-                  )}
-                </div>
-              )}
+              {k.etiketler.length > 0 && <KayanEtiketler etiketler={k.etiketler} />}
             </div>
           </div>
         );
