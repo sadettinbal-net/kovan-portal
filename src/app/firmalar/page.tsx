@@ -14,6 +14,7 @@ import { ONE_CIKMA_EN_AZ_YORUM } from "@/lib/yorumlar";
 import { aktifKategoriler, adinKategoriIdleri, saglikUyarisi, KATEGORI_TIPI, type FirmaTipi } from "@/lib/firmaKategorileri";
 import AcilUyari from "@/components/AcilUyari";
 import SonListeKaydet from "@/components/SonListeKaydet";
+import { grupBul, grubunKategorileri } from "@/lib/kategoriGruplari";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,7 @@ interface PageProps {
     sanayi_sitesi?: string;
     firma_tipi?: string;
     kategori?: string;
+    grup?: string;
     ara?: string;
     sayfa?: string;
     limit?: string;
@@ -67,6 +69,9 @@ export default async function FirmalarPage(props: PageProps) {
   const lang = ((await cookies()).get("lang")?.value ?? "tr") as Lang;
   const t = translations[lang];
   const { il, ilce, mahalle, sokak, site, sanayi_sitesi, firma_tipi, kategori, ara } = searchParams;
+  // Ana sayfa Kategoriler bölümündeki grup kartı (ör. "Oto Tamir & Bakım"); tek kategori seçiliyse o geçerli
+  const grupObj = kategori ? undefined : grupBul(searchParams.grup);
+  const grup = grupObj?.slug;
   // Sağ menüden Sanayi Dışı ya da Kurumsal firmalar açıldıysa (sağda ve solda 3'er reklam paneli çıkar)
   const tipSayfasi = !site && (firma_tipi === "sitesiz" || firma_tipi === "kurumsal" || sanayi_sitesi === "yok");
   const mahalleId = parseInt(mahalle || "") || null;
@@ -136,6 +141,8 @@ export default async function FirmalarPage(props: PageProps) {
     const idler = kategoriIdleri;
     if (idler.length) listeParam.kategori_idler = idler;
     else listeParam.sektor = kategori;
+  } else if (grupObj) {
+    listeParam.kategori_idler = grubunKategorileri(grupObj, kategoriListesi).map((k) => k.id);
   }
   // Boş kategorileri süzgeçten çıkar (ana kategori, altlarından biri doluysa kalır; seçili kategori hep kalır)
   // Kategori numarası → firma sayısı; ana kategorinin sayısı kendisi + alt kategorileri
@@ -216,7 +223,7 @@ export default async function FirmalarPage(props: PageProps) {
 
   // Sayfa sabitleme: hedef_sayfa dolu firmalar ilgili sayfanın başına eklenir; o sayfa yoksa son sayfanın başına.
   // Arama, sanayi sitesi ve kategori süzgeçlerinde sabitleme dikkate alınmaz, firma normal sırasında görünür.
-  const sabitlemeGecerli = !ara && !site && !kategori;
+  const sabitlemeGecerli = !ara && !site && !kategori && !grup;
   const hedefSayfa = (f: FirmaWithStats) => (sabitlemeGecerli ? f.hedef_sayfa ?? null : null);
   const sabitFirmalar = firmalar.filter(f => hedefSayfa(f));
   const normalFirmalar = firmalar.filter(f => !hedefSayfa(f));
@@ -248,11 +255,11 @@ export default async function FirmalarPage(props: PageProps) {
   const tamHarita = new Map(((tamKayitlar || []) as unknown as FirmaWithStats[]).map((f) => [f.id, f]));
   const sayfaFirmalar = sayfaIdleri.map((id) => tamHarita.get(id)).filter((f): f is FirmaWithStats => !!f);
 
-  const baslik = site || kategori || (ara ? t.resultsFor(ara) : konumYazisi || il || t.allCompanies);
+  const baslik = site || kategori || grupObj?.ad || (ara ? t.resultsFor(ara) : konumYazisi || il || t.allCompanies);
 
   // URL oluşturucu — mevcut filtreleri korur
   const url = (extra: Record<string, string | undefined>) =>
-    buildUrl({ il, ilce, mahalle, sokak, site, firma_tipi, kategori, ara, limit: String(limit), ...extra });
+    buildUrl({ il, ilce, mahalle, sokak, site, firma_tipi, kategori, grup, ara, limit: String(limit), ...extra });
 
   // Sayfa numarası listesi (max 7 sayfa göster)
   const sayfaNumaralari = () => {
@@ -289,10 +296,10 @@ export default async function FirmalarPage(props: PageProps) {
             <Link href="/" className="hover:text-[#1a3a6b]">{t.breadHome}</Link>
             <span className="mx-2">›</span>
             <span className="text-gray-700">{t.breadCompanies}</span>
-            {(site || kategori) && (
+            {(site || kategori || grupObj) && (
               <>
                 <span className="mx-2">›</span>
-                <span className="text-[#1a3a6b] font-medium">{site || kategori}</span>
+                <span className="text-[#1a3a6b] font-medium">{site || kategori || grupObj?.ad}</span>
               </>
             )}
           </nav>
@@ -329,7 +336,7 @@ export default async function FirmalarPage(props: PageProps) {
           </div>
 
           {/* Aktif filtreler */}
-          {(site || kategori || ara || konumYazisi) && (
+          {(site || kategori || grupObj || ara || konumYazisi) && (
             <div className="flex flex-wrap gap-2 mb-4">
               {konumYazisi && (
                 <span className="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full flex items-center gap-1">
@@ -346,6 +353,12 @@ export default async function FirmalarPage(props: PageProps) {
               {kategori && (
                 <span className="bg-yellow-100 text-yellow-800 text-xs px-3 py-1 rounded-full flex items-center gap-1">
                   🏷️ {kategori}
+                  <Link href="/firmalar" className="ml-1 hover:text-red-500">✕</Link>
+                </span>
+              )}
+              {grupObj && (
+                <span className="bg-yellow-100 text-yellow-800 text-xs px-3 py-1 rounded-full flex items-center gap-1">
+                  🗂️ {grupObj.ad}
                   <Link href="/firmalar" className="ml-1 hover:text-red-500">✕</Link>
                 </span>
               )}

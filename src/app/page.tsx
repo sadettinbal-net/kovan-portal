@@ -14,6 +14,10 @@ import { supabase } from "@/lib/supabase";
 import { Suspense } from "react";
 import { onayliFirmaOzetleri, sanayiSiteleriOzeti } from "@/lib/sanayiSiteleri";
 import { aktifSponsorlar } from "@/lib/ozelFirma";
+import KategoriGruplari from "@/components/KategoriGruplari";
+import { grupOzetleri } from "@/lib/kategoriGruplari";
+import { aktifKategoriler } from "@/lib/firmaKategorileri";
+import { getKategoriResim } from "@/lib/kategoriResim";
 
 // Anasayfada gösterilen sanayi sitesi sayısı (en çok firması olanlar)
 const ANASAYFA_SITE_SAYISI = 20;
@@ -27,6 +31,8 @@ export default async function Home() {
     { data: tumSponsorlar },
     { data: sonFirmalar },
     { data: count },
+    kategoriListesi,
+    { data: kategoriAdetleri },
   ] = await Promise.all([
     onayliFirmaOzetleri().then(sanayiSiteleriOzeti),
     // Özel Firmalar: sadece süresi devam eden sponsorlu firmalar. 6'dan fazlaysa her açılışta karışık 6 tanesi
@@ -45,7 +51,21 @@ export default async function Home() {
     // tarayıp zaman aşımına uğruyor ve sayaç 0 görünüyordu; bu fonksiyon indeksle hızlı sayar
     // (supabase/migrations/20261127020000_onayli_firma_sayisi.sql).
     supabase.rpc("onayli_firma_sayisi"),
+    // Kategoriler bölümü: sanayi kategorileri ve her birindeki sanayi sitesi firması sayısı
+    aktifKategoriler(supabase),
+    supabase.rpc("firma_kategori_adetleri", { p: { firma_tipi: "siteli" } }),
   ]);
+  const kategoriSayilari = new Map<number, number>(
+    Object.entries((kategoriAdetleri || {}) as Record<string, number>).map(([id, adet]) => [Number(id), Number(adet)])
+  );
+  // Kart resmi: grubun seçili kategorisinin resmi; yoksa resmi olan en kalabalık kategorisinin
+  const kategoriGruplari = grupOzetleri(kategoriListesi, kategoriSayilari).map((g) => {
+    const VARSAYILAN = "/kart-varsayilan.png";
+    const secili = kategoriListesi.find((k) => k.id === g.resimKategoriId);
+    const adaylar = [...(secili ? [secili.ad] : []), ...g.kategoriler.map((k) => k.ad)];
+    const resim = adaylar.map(getKategoriResim).find((r) => r !== VARSAYILAN) ?? VARSAYILAN;
+    return { ...g, resim };
+  });
   // Sadece ana siteler (başka bir sitenin içinde olmayanlar); sayılarına alt siteler dahil
   // Henüz firması olmayan siteler anasayfada gösterilmez (hepsi "Tüm sanayi siteleri" sayfasında)
   const sanayiSiteleri = tumSiteler.filter((s) => s.ustId === null && s.toplamFirma > 0).slice(0, ANASAYFA_SITE_SAYISI);
@@ -93,6 +113,8 @@ export default async function Home() {
                 <span className="bg-[#e8a020] text-white text-sm font-semibold px-4 py-2 rounded-lg whitespace-nowrap">{t.promoteBtn} →</span>
               </Link>
             </section>
+
+            <KategoriGruplari gruplar={kategoriGruplari} />
 
             <section>
               <div className="flex items-center justify-between mb-3">
