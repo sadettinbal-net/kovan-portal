@@ -18,6 +18,7 @@ import { firmaSaglikUyarisi } from "@/lib/firmaKategorileri";
 import AcilUyari from "@/components/AcilUyari";
 import TemsiliEtiket from "@/components/TemsiliEtiket";
 import TelefonEkleKutusu from "@/components/TelefonEkleKutusu";
+import { getKategoriResim } from "@/lib/kategoriResim";
 import ListeyeDonLink from "@/components/ListeyeDonLink";
 import type { Metadata } from "next";
 import { SITE_ADI } from "@/lib/site";
@@ -129,6 +130,11 @@ export default async function FirmaDetay({ params }: PageProps) {
   const kesinKonum =
     firma.enlem != null && firma.boylam != null ? { lat: Number(firma.enlem), lng: Number(firma.boylam) } : null;
 
+  const anaResim: string = firma.fotograf_url || getKategoriResim(firma.sektor);
+  // Firma sahibinin yüklediği resimler depoda "kart/<firma id>-..." adıyla durur; bunlara "Temsili görsel" yazılmaz
+  const sahipResmi = !!firma.fotograf_url && String(firma.fotograf_url).includes(`/kart/${firma.id}-`);
+  const temsiliMi = !firma.fotograf_url || (!sahipResmi && firma.temsili_gorsel !== false);
+
   return (
     <YanReklamCercevesi kategori={firma.sektor || undefined}>
     <div className="max-w-4xl mx-auto px-4 py-6">
@@ -159,19 +165,18 @@ export default async function FirmaDetay({ params }: PageProps) {
           </div>
         )}
 
-        {firma.fotograf_url && (
-          <div className="relative w-full h-64">
-            <Image
-              src={firma.fotograf_url}
-              alt={firma.ad}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 800px"
-              priority
-            />
-            {firma.temsili_gorsel !== false && <TemsiliEtiket />}
-          </div>
-        )}
+        {/* Firmanın kendi resmi yoksa kategori resmi gösterilir; firma resim yükleyince onunki görünür */}
+        <div className="relative w-full h-64 bg-gradient-to-br from-[#eaf3ff] to-[#d0e6ff]">
+          <Image
+            src={anaResim}
+            alt={firma.fotograf_url ? firma.ad : firma.sektor || firma.ad}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 800px"
+            priority
+          />
+          {temsiliMi && <TemsiliEtiket />}
+        </div>
 
         {firma.detay_fotograflar && firma.detay_fotograflar.length > 0 && (
           <div className="px-6 pt-5">

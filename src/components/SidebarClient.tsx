@@ -226,15 +226,15 @@ export default function SidebarClient({ iller, sanayiSiteleri, kategoriSayilariP
 
                 {/* İçinde site olan sitede kategoriler yerine alt siteler açılır */}
                 {isActive && !site.altSayisi && gorunurKategoriler.length > 0 && (
-                  <ul className="bg-blue-100 border-b border-blue-200">
+                  <ul className="bg-blue-200 border-b border-blue-300">
                     {gorunurKategoriler.map((kat) => (
                       <li key={kat}>
                         <Link
                           href={firmalarUrl({ site: activeSite, kategori: kat })}
-                          className={`flex justify-between items-center pl-5 pr-2 py-1.5 text-[10px] border-b border-blue-200/70 hover:bg-blue-200 transition-colors ${activeKategori === kat ? "text-[#1a3a6b] font-semibold bg-blue-200" : "text-gray-700"}`}
+                          className={`flex justify-between items-center pl-5 pr-2 py-1.5 text-[10px] border-b border-blue-300/70 hover:bg-blue-300 transition-colors ${activeKategori === kat ? "text-[#0b1d3a] font-bold bg-blue-300" : "text-black font-semibold"}`}
                         >
                           <span className="leading-tight">{kat}</span>
-                          <span className="bg-white text-gray-600 text-[9px] px-1 py-0.5 rounded-full ml-1 flex-shrink-0 border border-blue-300">
+                          <span className="bg-white text-black font-semibold text-[9px] px-1 py-0.5 rounded-full ml-1 flex-shrink-0 border border-blue-400">
                             {kategoriSayilari[kat]}
                           </span>
                         </Link>

@@ -54,3 +54,8 @@ sunucu.log
 
 # Yerel yedekler (kişisel veri içerir, GitHub'a gitmez)
 outsource/
+
+# Büyük arşivler ve yerel listeler (GitHub 100 MB üstünü kabul etmez)
+*.rar
+*.zip
+Umraniye_Firma_Listesi.xlsx
