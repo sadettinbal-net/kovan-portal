@@ -103,6 +103,7 @@
 
 ### 📌 Yayın öncesi
 - **Fotoğrafları doğrudan depoya yükleme:** Vercel tek gönderimde ~4,5 MB'tan büyüğünü kabul etmiyor. Şimdilik tarayıcıda küçültme + 4 MB uyarısı var; kalıcı çözüm sunucunun verdiği tek kullanımlık izinle doğrudan depoya yükleme (içerik kontrolü korunarak). Firma sahibinin panelindeki ve yöneticinin fotoğraf yükleme ekranları da aynı kapsamda ele alınmalı.
+- **KVKK veri sorumlusu (karar 2026-12-07):** Veri sorumlusu kullanıcının kendisi olacak (şirket yok; oğlunun Kanada şirketi seçeneği Türkiye temsilcisi + VERBİS zorunluluğu yüzünden seçilmedi). Yayından önce kullanıcıdan ad soyad + ev adresi alınıp `src/app/kvkk-aydinlatma/page.tsx` içindeki `VERI_SORUMLUSU` ve `VERI_SORUMLUSU_ADRES` doldurulacak (`TR_TEMSILCI` boş kalır), `KVKK_SURUM` güncellenecek. Gerçek kişi + küçük ölçek: VERBİS muaf. Ayrıca avukata yaptırılacak: yurt dışı aktarım (Supabase/Vercel/Google/Resend/Meta) için standart sözleşme + 5 iş günü içinde Kurul bildirimi; oğlunun siteyi Kanada'dan yönetmesi bu kapsama giriyor mu; metnin genel kontrolü.
 
 ## 2026-10-02 - Firma fotoğrafları: aynı kural
 
