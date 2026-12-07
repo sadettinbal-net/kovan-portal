@@ -24,8 +24,8 @@ export function kategoriAdetleri(firmaTipi: FirmaTipi): Promise<Map<number, numb
 
 // Ana sayfadaki "Kategoriler" bölümü: üç sekme (Sanayi Sitesi / Sanayi Dışı / Kurumsal).
 // - Sanayi sitesi kategorileri (firma_kategorileri, tip = sanayi_sitesi) düz bir liste olduğu için burada
-//   8 ana gruba toplanır. Eşleme kategori numarasıyla yapılır; bir gruba yazılmamış (yeni eklenen)
-//   sanayi kategorisi otomatik olarak "Sosyal Tesisler & Diğer"e düşer.
+//   9 ana gruba toplanır. Eşleme kategori numarasıyla yapılır; bir gruba yazılmamış (yeni eklenen)
+//   sanayi kategorisi otomatik olarak "Diğer Firmalar"a düşer.
 // - Sanayi dışı ve kurumsal kategorilerde ana/alt kategori yapısı tabloda zaten var: her ana kategori bir kart.
 
 // Lucide tarzı 24x24 ikon path'leri
@@ -124,7 +124,7 @@ const AD_IKONLARI: [RegExp, string][] = [
 
 type SanayiGrubu = { slug: string; ad: string; kategoriIdleri: number[]; resimKategoriId: number; ikon: string };
 
-const DIGER_SLUG = "sosyal-tesisler-diger";
+const DIGER_SLUG = "diger-firmalar";
 
 export const KATEGORI_GRUPLARI: SanayiGrubu[] = [
   {
@@ -144,7 +144,9 @@ export const KATEGORI_GRUPLARI: SanayiGrubu[] = [
     ikon: "disli",
   },
   { slug: "hirdavat-elektrik", ad: "Hırdavat & Elektrik", kategoriIdleri: [12, 18, 11], resimKategoriId: 12, ikon: "simsek" },
-  { slug: DIGER_SLUG, ad: "Sosyal Tesisler & Diğer", kategoriIdleri: [53, 10], resimKategoriId: 53, ikon: "fincan" },
+  { slug: "sosyal-tesisler", ad: "Sosyal Tesisler", kategoriIdleri: [53], resimKategoriId: 53, ikon: "fincan" },
+  // Sanayi sitesinde olup meslek kategorisi belli olmayan firmalar; gruba yazılmamış yeni kategoriler de buraya düşer
+  { slug: DIGER_SLUG, ad: "Diğer Firmalar", kategoriIdleri: [10], resimKategoriId: 10, ikon: "dukkan" },
   {
     slug: "endustriyel-uretim",
     ad: "Endüstriyel Üretim",
@@ -191,7 +193,7 @@ export type KategoriKarti = {
 const listeUrl = (firmaTipi: FirmaTipi, ek: string) => `/firmalar?firma_tipi=${firmaTipi}&${ek}`;
 const kategoriUrl = (firmaTipi: FirmaTipi, ad: string) => listeUrl(firmaTipi, `kategori=${encodeURIComponent(ad)}`);
 
-/** Sanayi Sitesi sekmesi: 8 grup. sayilar: kategori numarası → sanayi sitesi firması sayısı. */
+/** Sanayi Sitesi sekmesi: 9 grup. sayilar: kategori numarası → sanayi sitesi firması sayısı. */
 export function sanayiKartlari(kategoriler: FirmaKategorisi[], sayilar: Map<number, number>): KategoriKarti[] {
   return KATEGORI_GRUPLARI.map((g): KategoriKarti => {
     const liste = grubunKategorileri(g, kategoriler)
