@@ -134,7 +134,7 @@ export default function IletisimPage({ searchParams }: { searchParams: Promise<{
                 {firmaAdi && <> — <strong>{firmaAdi}</strong></>}
               </p>
               <p className="text-xs text-gray-600">
-                Bu kayıt kamuya açık resmi kaynaklardan derlenmiştir. İşletmenin sahibi veya yetkilisiyseniz kaydın yayından
+                Bu kayıt kamuya açık kaynaklardan (resmi listeler, sanayi bölgesi ve meslek kuruluşu listeleri, harita ve işletme rehberi servisleri) derlenmiştir. İşletmenin sahibi veya yetkilisiyseniz kaydın yayından
                 kaldırılmasını ya da bilgilerin düzeltilmesini talep edebilirsiniz. Talebiniz en geç 30 gün içinde sonuçlandırılır.
               </p>
               <div className="flex flex-wrap gap-4 pt-1">

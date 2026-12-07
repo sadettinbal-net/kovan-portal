@@ -238,7 +238,7 @@ export default async function FirmaDetay({ params }: PageProps) {
           {!firma.kullanici_email && (
             <div className="mb-5 p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-gray-700 flex flex-col sm:flex-row sm:items-center gap-2">
               <p className="flex-1 leading-relaxed">
-                ℹ️ Bu kayıt kamuya açık resmi kaynaklardan derlenmiştir. İşletmenin sahibi veya yetkilisiyseniz bilgilerin
+                ℹ️ Bu kayıt kamuya açık kaynaklardan (resmi listeler, sanayi bölgesi ve meslek kuruluşu listeleri, harita ve işletme rehberi servisleri) derlenmiştir. İşletmenin sahibi veya yetkilisiyseniz bilgilerin
                 düzeltilmesini ya da kaydın yayından kaldırılmasını talep edebilirsiniz.{" "}
                 <Link href="/kvkk-aydinlatma#kamuya-acik-kaynaklar" className="underline text-[#1a3a6b]">Ayrıntılı bilgi</Link>
               </p>

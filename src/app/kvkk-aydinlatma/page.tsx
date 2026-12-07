@@ -191,7 +191,9 @@ export default function KvkkAydinlatmaPage() {
           Sitemizdeki işletme kayıtlarının bir kısmı işletme sahipleri tarafından eklenmemiş; kamu kurum ve kuruluşlarının, meslek
           kuruluşlarının, organize sanayi bölgelerinin, birlik ve derneklerin herkese açık olarak yayımladığı listelerden ve
           işletmelerin kendi tanıtım sayfalarından derlenmiştir (ör. il sağlık müdürlükleri, bakanlıklar, belediyeler, meslek
-          odaları, sanayi bölgeleri). Bu kayıtların kaynağı ilgili işletme sayfasındaki açıklamada belirtilir.
+          odaları, sanayi bölgeleri) ile işletmelerin kendileri tarafından herkese açık olarak yayımlanan harita ve işletme
+          rehberi servislerinden (ör. Google Haritalar işletme profilleri) derlenmiştir. Bazı kayıtlarda bu kaynaklar birlikte
+          kullanılmıştır. Kaynağı tek bir listeye dayanan kayıtlarda kaynak, ilgili işletme sayfasındaki açıklamada ayrıca belirtilir.
         </p>
         <p>
           Bu kayıtlarda yalnızca işletmenin adı, kategorisi, adresi ve kaynağında yayımlanmış iş iletişim bilgileri yer alır.
