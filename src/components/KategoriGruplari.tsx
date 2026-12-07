@@ -25,16 +25,17 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3 items-start">
+    // auto-rows-fr: bütün kartlar en uzun kart kadar, eşit boyda olur
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 auto-rows-fr gap-3">
       {kartlar.map((k) => {
         const ilkUc = k.etiketler.slice(0, 3);
         const digerleri = k.etiketler.slice(3);
         return (
           <div
             key={k.anahtar}
-            className="group relative bg-white border border-[#dde3ec] rounded-xl overflow-hidden hover:border-[#1a3a6b] hover:shadow-md transition-all"
+            className="group relative flex flex-col bg-white border border-[#dde3ec] rounded-xl hover:border-[#1a3a6b] hover:shadow-md transition-all has-[details[open]]:z-30 has-[details[open]]:rounded-b-none has-[details[open]]:border-[#1a3a6b]"
           >
-            <div className="relative h-28 bg-gradient-to-br from-[#eaf3ff] to-[#d0e6ff] overflow-hidden">
+            <div className="relative h-28 flex-shrink-0 rounded-t-xl bg-gradient-to-br from-[#eaf3ff] to-[#d0e6ff] overflow-hidden">
               <Image
                 src={k.resim}
                 alt={okunurAd(k.ad)}
@@ -45,7 +46,7 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
               <div className="absolute inset-0 bg-gradient-to-t from-[#0f2548]/40 to-transparent" />
             </div>
 
-            <div className="relative px-4 pb-4">
+            <div className="relative flex flex-1 flex-col px-4 pb-4">
               <div className="flex items-end gap-3 -mt-6">
                 <span className="flex-shrink-0 w-12 h-12 rounded-lg bg-[#1a3a6b] text-[#e8a020] flex items-center justify-center ring-4 ring-white">
                   <svg
@@ -78,7 +79,7 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
               </Link>
 
               {ilkUc.length > 0 && (
-                <div className="relative z-10 mt-3">
+                <div className="relative z-10 mt-3 flex flex-1 flex-col">
                   <div className="flex flex-wrap gap-1.5">
                     {ilkUc.map((e) => (
                       <Link key={e.anahtar} href={e.url} className={etiketSinifi}>
@@ -87,9 +88,10 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
                     ))}
                   </div>
 
-                  {/* Kalan kategoriler: "+N kategori"ye basınca kartın içinde aşağı doğru açılır */}
+                  {/* Kalan kategoriler: "+N kategori" kartın en altında; basınca liste kartın altından aşağı doğru açılır.
+                      Liste kartın üstüne biner, kartın boyu değişmez. */}
                   {digerleri.length > 0 && (
-                    <details className="group/acilir mt-1.5">
+                    <details className="group/acilir mt-auto pt-1.5">
                       <summary className="inline-flex items-center gap-1 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden text-xs text-[#1a3a6b] font-medium px-2 py-1 rounded-md hover:bg-[#f4f6f9]">
                         <span className="group-open/acilir:hidden">+{digerleri.length} kategori</span>
                         <span className="hidden group-open/acilir:inline">Daha az göster</span>
@@ -108,7 +110,10 @@ export default function KategoriKartlari({ kartlar }: { kartlar: (KategoriKarti 
                           <path d="m6 9 6 6 6-6" />
                         </svg>
                       </summary>
-                      <ul className="mt-1.5 max-h-56 overflow-y-auto border-t border-[#eef1f5] pt-1.5 animate-[kategoriAcilir_.2s_ease-out]">
+                      <ul
+                        // Kartın kenarlarına hizalı, kartın alt kenarından başlar (px-4 + 1px çerçeve, pb-4)
+                        style={{ left: -17, right: -17, top: "calc(100% + 1rem)" }}
+                        className="absolute max-h-60 overflow-y-auto bg-white border border-t-0 border-[#1a3a6b] rounded-b-xl shadow-lg px-2 py-1.5 animate-[kategoriAcilir_.2s_ease-out]">
                         {digerleri.map((e) => (
                           <li key={e.anahtar}>
                             <Link
