@@ -35,7 +35,8 @@ export function getKategoriResim(sektor: string): string {
   } else if (fs.existsSync(jpgPath)) {
     result = `/kategori-kartlar/${slug}.jpg`;
   } else {
-    result = "/kart-varsayilan.png";
+    // Resmi henüz olmayan kategori hafızaya alınmaz; resim sonradan eklenince sunucuyu yeniden başlatmadan görünür
+    return "/kart-varsayilan.png";
   }
 
   CACHE.set(sektor, result);

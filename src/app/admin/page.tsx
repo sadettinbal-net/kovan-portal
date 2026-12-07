@@ -26,6 +26,26 @@ function ozelDurumYazisi(d: OzelDurum, bitis?: string | null): string {
   if (d.durum === 'doldu') return `💎 Özel Firma · süresi doldu (${bit})`;
   return '';
 }
+// Firmanın sitede hangi bölümde göründüğü: Sanayi İçi / Sanayi Dışı / Kurumsal.
+// Kural sitenin listeleriyle aynı: firma tipi yazılı değilse, sanayi sitesi varsa Sanayi İçi, yoksa Sanayi Dışı sayılır.
+type FirmaBolgesi = 'siteli' | 'sitesiz' | 'kurumsal';
+const FIRMA_BOLGELERI: { tip: FirmaBolgesi; ad: string; renk: string; secili: string }[] = [
+  { tip: 'siteli', ad: '🏗️ Sanayi İçi', renk: 'bg-blue-50 text-blue-800 border-blue-200', secili: 'bg-blue-600 text-white border-blue-600' },
+  { tip: 'sitesiz', ad: '🏪 Sanayi Dışı', renk: 'bg-amber-50 text-amber-800 border-amber-200', secili: 'bg-amber-500 text-white border-amber-500' },
+  { tip: 'kurumsal', ad: '🏢 Kurumsal', renk: 'bg-purple-50 text-purple-800 border-purple-200', secili: 'bg-purple-600 text-white border-purple-600' },
+];
+function firmaBolgesi(f: { firma_tipi?: string | null; sanayi_sitesi?: string | null }): FirmaBolgesi {
+  if (f.firma_tipi === 'siteli' || f.firma_tipi === 'sitesiz' || f.firma_tipi === 'kurumsal') return f.firma_tipi;
+  return (f.sanayi_sitesi || '').trim() ? 'siteli' : 'sitesiz';
+}
+function BolgeEtiketi({ firma, kucuk = false }: { firma: { firma_tipi?: string | null; sanayi_sitesi?: string | null }; kucuk?: boolean }) {
+  const b = FIRMA_BOLGELERI.find(x => x.tip === firmaBolgesi(firma))!;
+  return (
+    <span className={`inline-block border rounded-full flex-shrink-0 font-semibold ${b.renk} ${kucuk ? 'text-[10px] px-1.5 py-0.5' : 'text-xs px-2 py-0.5'}`}>
+      {b.ad}
+    </span>
+  );
+}
 import SosyalIkon from '@/components/SosyalIkon';
 import ReklamGorseli, { YAZI_KONUMLARI, YAZI_RENKLERI, YAZI_BOYUTLARI, YAZI_YONLERI } from '@/components/ReklamGorseli';
 import ReklamAlanlariAcKapa from '@/components/admin/ReklamAlanlariAcKapa';
@@ -2260,7 +2280,7 @@ function AdminPanel() {
       onay_durumu: f.onay_durumu,
       hedef_sayfa: f.hedef_sayfa ?? null,
       kullanici_email: f.kullanici_email ?? '',
-      firma_tipi: f.firma_tipi ?? null,
+      firma_tipi: firmaBolgesi(f),
     });
     setDuzenlemeAcik(true);
     setDurum(null);
@@ -2268,6 +2288,10 @@ function AdminPanel() {
 
   async function firmaGuncelle() {
     if (!seciliFirma) return;
+    if (duzenleForm.firma_tipi === 'siteli' && !(duzenleForm.sanayi_sitesi || '').trim()) {
+      setDurum({ tip: 'hata', mesaj: 'Sanayi İçi firma için sanayi sitesini seçin.' });
+      return;
+    }
     setKaydediliyor(true);
     setDurum(null);
     const hizmetler = typeof duzenleForm.hizmetler === 'string'
@@ -2630,6 +2654,7 @@ function AdminPanel() {
                   <p className="font-medium text-sm text-gray-800 truncate">{firma.ad}</p>
                   <p className="text-xs text-gray-400 truncate">{firma.sektor}</p>
                 </div>
+                <BolgeEtiketi firma={firma} kucuk />
                 {firma.onay_durumu === 'pasif' && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-500 flex-shrink-0">Yayında değil</span>}
                 {ozelDurum(firma).durum === 'aktif' && (
                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800 flex-shrink-0">💎 {new Date(firma.ozel_bitis!).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })}</span>
@@ -2662,7 +2687,10 @@ function AdminPanel() {
               <div className="p-4 border-b flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <h2 className="text-base font-bold text-[#1a3a6b] truncate">{seciliFirma.ad}</h2>
-                  <p className="text-xs text-gray-500">{seciliFirma.sektor} · {seciliFirma.sanayi_sitesi}</p>
+                  <div className="flex items-center gap-2 mt-0.5 min-w-0">
+                    <BolgeEtiketi firma={seciliFirma} />
+                    <p className="text-xs text-gray-500 truncate">{[seciliFirma.sektor, seciliFirma.sanayi_sitesi].filter(Boolean).join(' · ')}</p>
+                  </div>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
                   {!duzenlemeAcik ? (
@@ -2727,10 +2755,8 @@ function AdminPanel() {
                     </div>
                     <div className="col-span-2"><span className="text-gray-400 text-xs">Adres</span><p className="text-gray-800">{seciliFirma.adres || '—'}</p></div>
                     <div className="col-span-2"><span className="text-gray-400 text-xs">📍 Plus Code</span><p className="text-gray-800">{seciliFirma.plus_code || '—'}</p></div>
-                    <div><span className="text-gray-400 text-xs">Firma Tipi</span>
-                      <p className="text-gray-800">
-                        {seciliFirma.firma_tipi === 'kurumsal' ? '🏢 Kurumsal' : seciliFirma.firma_tipi === 'sitesiz' ? '🏪 Sanayi Dışı' : seciliFirma.firma_tipi === 'siteli' ? '🏗️ Sanayi Sitesi' : '—'}
-                      </p>
+                    <div><span className="text-gray-400 text-xs">Bölüm</span>
+                      <p className="mt-0.5"><BolgeEtiketi firma={seciliFirma} /></p>
                     </div>
                     {seciliFirma.hizmetler?.length > 0 && (
                       <div className="col-span-2">
@@ -2788,8 +2814,35 @@ function AdminPanel() {
                         className="w-full border border-orange-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#1a3a6b] bg-orange-50"
                       />
                     </div>
+                    <div className="border border-gray-200 rounded-lg p-3 bg-gray-50">
+                      <label className="text-xs font-semibold text-gray-600 block mb-2">Bu firma hangi bölümde görünsün?</label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {FIRMA_BOLGELERI.map(b => {
+                          const secili = duzenleForm.firma_tipi === b.tip;
+                          return (
+                            <button key={b.tip} type="button"
+                              onClick={() => setDuzenleForm(f => ({
+                                ...f,
+                                firma_tipi: b.tip,
+                                // Sanayi İçi'ne dönülürse firmanın eski sanayi sitesi geri gelir; diğer bölümlerde sanayi sitesi boşaltılır
+                                sanayi_sitesi: b.tip === 'siteli' ? (f.sanayi_sitesi || seciliFirma?.sanayi_sitesi || '') : '',
+                              }))}
+                              className={`px-2 py-2 rounded-lg border text-sm font-semibold transition-colors ${secili ? b.secili : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-100'}`}>
+                              {b.ad}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {seciliFirma && duzenleForm.firma_tipi && duzenleForm.firma_tipi !== firmaBolgesi(seciliFirma) && (
+                        <p className="text-[11px] text-amber-700 mt-2">
+                          Kaydedince firma {FIRMA_BOLGELERI.find(x => x.tip === firmaBolgesi(seciliFirma))!.ad} bölümünden {FIRMA_BOLGELERI.find(x => x.tip === duzenleForm.firma_tipi)!.ad} bölümüne taşınır
+                          {duzenleForm.firma_tipi !== 'siteli' && seciliFirma.sanayi_sitesi ? ` ve "${seciliFirma.sanayi_sitesi}" sanayi sitesinden çıkarılır` : ''}.
+                          Kategorisi yeni bölümde de varsa oraya bağlanır; yoksa sektörü yeni bölümün kategorilerinden seçin. Sitedeki listelerde 5 dakika içinde görünür.
+                        </p>
+                      )}
+                    </div>
                     <div className="grid grid-cols-2 gap-3">
-                      <div>
+                      <div className={duzenleForm.firma_tipi === 'siteli' ? '' : 'col-span-2'}>
                         <label className="text-xs font-semibold text-gray-600 block mb-1">Sektör</label>
                         <select
                           value={benzersizSektorler.includes(duzenleForm.sektor || '') ? (duzenleForm.sektor || '') : '__diger__'}
@@ -2812,6 +2865,7 @@ function AdminPanel() {
                           />
                         )}
                       </div>
+                      {duzenleForm.firma_tipi === 'siteli' && (
                       <div>
                         <label className="text-xs font-semibold text-gray-600 block mb-1">Sanayi Sitesi</label>
                         <select
@@ -2835,6 +2889,7 @@ function AdminPanel() {
                           />
                         )}
                       </div>
+                      )}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div>
@@ -2864,15 +2919,6 @@ function AdminPanel() {
                         <option value="onaylandi">Onaylı</option>
                         <option value="reddedildi">Reddedildi</option>
                         <option value="pasif">Yayından kaldırıldı</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="text-xs font-semibold text-gray-600 block mb-1">Firma Tipi</label>
-                      <select value={(duzenleForm as Record<string, unknown>).firma_tipi as string || 'siteli'} onChange={e => setDuzenleForm(f => ({ ...f, firma_tipi: e.target.value as Firma['firma_tipi'] }))}
-                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:border-[#1a3a6b]">
-                        <option value="siteli">🏗️ Sanayi Sitesi</option>
-                        <option value="sitesiz">🏪 Sanayi Dışı</option>
-                        <option value="kurumsal">🏢 Kurumsal</option>
                       </select>
                     </div>
                     <div>

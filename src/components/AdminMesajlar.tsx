@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 // Yönetici paneli "📨 Reklam Mesajları" sekmesi: iletişim formundan gelen mesajlar.
-// Varsayılan Reklam Ver'den gelenler; "Genel" ve "Tümü" ile diğer mesajlar da görülebilir.
+// Varsayılan "Tümü": tüm mesajlar birlikte görünür; Reklam / Kaldırma / Genel ile süzülebilir.
 
 // "🛑 Kaldırma" süzgecinde firma kartlarından gelen kaldırma/düzeltme talepleri; firma tek tıkla yayından kaldırılabilir.
 
@@ -12,7 +12,7 @@ type Suzgec = 'reklam' | 'genel' | 'kaldirma' | 'tumu';
 type FirmaOzet = Record<number, { ad: string; onay_durumu: string }>;
 
 export default function AdminMesajlar({ onSayi, onFirmaDuzenle, onReklamEkle }: { onSayi: (n: number) => void; onFirmaDuzenle?: (firmaId: number) => void; onReklamEkle?: (gonderen: string) => void }) {
-  const [suzgec, setSuzgec] = useState<Suzgec>('reklam');
+  const [suzgec, setSuzgec] = useState<Suzgec>('tumu');
   const [mesajlar, setMesajlar] = useState<Mesaj[]>([]);
   const [firmalar, setFirmalar] = useState<FirmaOzet>({});
   const [okunmamis, setOkunmamis] = useState({ reklam: 0, genel: 0, kaldirma: 0 });
