@@ -251,7 +251,8 @@ export default async function FirmaDetay({ params }: PageProps) {
             </div>
           )}
 
-          {firma.sahip && (
+          {/* sahip_gizli: adı yalnızca yönetim panelinde görünsün istenen firmalar */}
+          {firma.sahip && !firma.sahip_gizli && (
             <div className="flex items-center gap-3 mb-3 p-3 bg-gray-50 rounded-lg">
               <span className="text-xl">👤</span>
               <div>

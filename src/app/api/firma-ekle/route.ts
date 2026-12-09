@@ -6,7 +6,7 @@ import { yoneticiMi } from '@/lib/admin';
 import { whatsappKontrol } from '@/lib/whatsapp';
 import { htmlKacis } from '@/lib/htmlKacis';
 import { resimleriKontrolEt, resimYukle } from '@/lib/resimKontrol';
-import { FIRMA_TIPI, KATEGORI_TIPI, sektordenKategoriBul, type FirmaTipi, type KategoriTipi } from '@/lib/firmaKategorileri';
+import { FIRMA_TIPI, KATEGORI_TIPI, ortakTipler, sektordenKategoriBul, type FirmaTipi, type KategoriTipi } from '@/lib/firmaKategorileri';
 
 const BUCKET = 'firma-fotograflari';
 
@@ -103,7 +103,8 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Kategori: listeden seçildiyse firma_kategorileri kaydından; sektör yazısı ve firma tipi oradan gelir.
+    // Kategori: listeden seçildiyse firma_kategorileri kaydından; sektör yazısı oradan gelir.
+    // Firma tipi formdaki seçimdir; Sanayi Sitesi / Sanayi Dışı kategorileri ortak kullanılabilir. Uyumsuzsa kategorinin tipi geçerli.
     let kategori_id: number | null = null;
     if (!isNaN(kategoriIdRaw)) {
       const { data: kategori } = await supabase
@@ -111,7 +112,9 @@ export async function POST(request: NextRequest) {
       if (!kategori) return NextResponse.json({ error: 'Seçilen kategori bulunamadı. Sayfayı yenileyip tekrar seçin.' }, { status: 400 });
       kategori_id = kategori.id;
       sektor = kategori.ad;
-      firma_tipi = FIRMA_TIPI[kategori.tip as KategoriTipi];
+      if (!firma_tipi || !ortakTipler(KATEGORI_TIPI[firma_tipi]).includes(kategori.tip as KategoriTipi)) {
+        firma_tipi = FIRMA_TIPI[kategori.tip as KategoriTipi];
+      }
     } else if (yonetici && firma_tipi) {
       // Yönetici yeni kategori yazdıysa: aynı adda kategori varsa ona bağlanır, yoksa ana kategori olarak eklenir
       const mevcut = await sektordenKategoriBul(supabase, sektor, firma_tipi);

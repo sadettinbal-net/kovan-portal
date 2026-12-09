@@ -31,6 +31,14 @@ export const TIP_ADI: Record<KategoriTipi, string> = {
 };
 const TIP_SIRASI: KategoriTipi[] = ['sanayi_sitesi', 'sanayi_disi', 'kurumsal'];
 
+// Sanayi Sitesi ve Sanayi Dışı kategorileri ortak kullanılır: iki tipteki firmalar da birbirinin kategorilerini seçebilir.
+// Kurumsal kategoriler ayrı kalır. Dönen dizide firmanın kendi tipi önce gelir.
+export function ortakTipler(tip: KategoriTipi): KategoriTipi[] {
+  if (tip === 'sanayi_sitesi') return ['sanayi_sitesi', 'sanayi_disi'];
+  if (tip === 'sanayi_disi') return ['sanayi_disi', 'sanayi_sitesi'];
+  return [tip];
+}
+
 const sirala = (a: FirmaKategorisi, b: FirmaKategorisi) =>
   TIP_SIRASI.indexOf(a.tip) - TIP_SIRASI.indexOf(b.tip) || a.sira - b.sira || a.ad.localeCompare(b.ad, 'tr');
 
@@ -52,7 +60,8 @@ export function kategoriGruplari(kategoriler: FirmaKategorisi[], tip: KategoriTi
 // Bir kategori adına (ana kategoriyse altlarıyla birlikte) karşılık gelen kategori numaraları
 export function adinKategoriIdleri(kategoriler: FirmaKategorisi[], ad: string, tip?: KategoriTipi) {
   const buyukAd = ad.toLocaleUpperCase('tr-TR');
-  const eslesen = kategoriler.filter((k) => k.ad.toLocaleUpperCase('tr-TR') === buyukAd && (!tip || k.tip === tip));
+  const tipler = tip ? ortakTipler(tip) : null;
+  const eslesen = kategoriler.filter((k) => k.ad.toLocaleUpperCase('tr-TR') === buyukAd && (!tipler || tipler.includes(k.tip)));
   const idler = new Set(eslesen.map((k) => k.id));
   for (const k of kategoriler) if (k.ust_kategori_id && idler.has(k.ust_kategori_id)) idler.add(k.id);
   return Array.from(idler);
@@ -79,12 +88,17 @@ export async function firmaSaglikUyarisi(db: SupabaseClient, kategoriId: number 
   return data ? saglikUyarisi([data], [kategoriId]) : null;
 }
 
-// Sektör yazısından kategori bul (sunucuda, firma kaydı/düzenlemesi sırasında). Önce aynı tiptekine bakar.
+// Sektör yazısından kategori bul (sunucuda, firma kaydı/düzenlemesi sırasında). Önce aynı tiptekine, sonra ortak tiptekine bakar.
 export async function sektordenKategoriBul(db: SupabaseClient, sektor: string, firmaTipi?: string | null) {
   const { data } = await db.from('firma_kategorileri').select('id, ad, tip, ust_kategori_id').ilike('ad', sektor.trim());
   const adaylar = ((data || []) as Pick<FirmaKategorisi, 'id' | 'ad' | 'tip' | 'ust_kategori_id'>[]).filter(
     (k) => k.ad.toLocaleUpperCase('tr-TR') === sektor.trim().toLocaleUpperCase('tr-TR')
   );
   const tip = firmaTipi && firmaTipi in KATEGORI_TIPI ? KATEGORI_TIPI[firmaTipi as FirmaTipi] : null;
-  return adaylar.find((k) => k.tip === tip) ?? (tip ? null : adaylar[0] ?? null);
+  if (!tip) return adaylar[0] ?? null;
+  for (const t of ortakTipler(tip)) {
+    const bulunan = adaylar.find((k) => k.tip === t);
+    if (bulunan) return bulunan;
+  }
+  return null;
 }

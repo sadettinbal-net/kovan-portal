@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { aktifKategoriler, kategoriGruplari, KATEGORI_TIPI, type FirmaKategorisi } from '@/lib/firmaKategorileri';
+import { aktifKategoriler, kategoriGruplari, KATEGORI_TIPI, ortakTipler, TIP_ADI, type FirmaKategorisi } from '@/lib/firmaKategorileri';
 import SosyalIkon from '@/components/SosyalIkon';
 import KonumSecici, { BOS_KONUM, type Konum } from '@/components/KonumSecici';
 import { whatsappKontrol } from '@/lib/whatsapp';
@@ -89,7 +89,8 @@ export default function FirmaEkleFormu({ yonetici = false }: { yonetici?: boolea
   }, []);
 
   // Seçili firma tipinin kategorileri: ana kategori altında alt kategoriler; altı olmayan ana kategori kendisi seçilir
-  const kategoriGruplariListesi = kategoriGruplari(kategoriler, KATEGORI_TIPI[firmaTipi]);
+  // Sanayi Sitesi ve Sanayi Dışı kategorileri ortak: önce firmanın kendi tipinin kategorileri, sonra diğerininkiler
+  const kategoriTipGruplari = ortakTipler(KATEGORI_TIPI[firmaTipi]).map(tip => ({ tip, gruplar: kategoriGruplari(kategoriler, tip) }));
 
   // Firma tipi değişince site ve kategori seçimi sıfırlanır
   function tipSec(tip: 'siteli' | 'sitesiz' | 'kurumsal') {
@@ -509,15 +510,20 @@ export default function FirmaEkleFormu({ yonetici = false }: { yonetici?: boolea
                   onChange={e => setField('kategori_id', e.target.value)}
                   className="w-full border border-[#dde3ec] rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#1a3a6b] transition-colors bg-white">
                   <option value="">Seçin...</option>
-                  {kategoriGruplariListesi.map(({ ana, altlar }) =>
-                    altlar.length > 0 ? (
-                      <optgroup key={ana.id} label={ana.ad}>
-                        {altlar.map(a => <option key={a.id} value={a.id}>{a.ad}</option>)}
-                      </optgroup>
-                    ) : (
-                      <option key={ana.id} value={ana.id}>{ana.ad}</option>
-                    )
-                  )}
+                  {kategoriTipGruplari.flatMap(({ tip, gruplar }) => [
+                    ...(kategoriTipGruplari.length > 1
+                      ? [<option key={`baslik-${tip}`} disabled>── {TIP_ADI[tip]} kategorileri ──</option>]
+                      : []),
+                    ...gruplar.map(({ ana, altlar }) =>
+                      altlar.length > 0 ? (
+                        <optgroup key={ana.id} label={ana.ad}>
+                          {altlar.map(a => <option key={a.id} value={a.id}>{a.ad}</option>)}
+                        </optgroup>
+                      ) : (
+                        <option key={ana.id} value={ana.id}>{ana.ad}</option>
+                      )
+                    ),
+                  ])}
                 </select>
                 <button
                   type="button"
