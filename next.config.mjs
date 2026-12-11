@@ -4,9 +4,12 @@ const nextConfig = {
   async redirects() {
     return [{ source: "/firmalar/:id(\\d+)", destination: "/firma/:id", permanent: true }];
   },
+  // Tarayıcı, gezilen sayfaları 60 sn hafızada tutar: kategoriden ana sayfaya dönüş anında açılır
+  // (0 iken her dönüşte ana sayfa sunucuda baştan hazırlanıp ~450 KB yeniden indiriliyordu)
   experimental: {
     staleTimes: {
-      dynamic: 0,
+      dynamic: 60,
+      static: 300,
     },
   },
   images: {

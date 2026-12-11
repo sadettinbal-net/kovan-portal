@@ -82,7 +82,12 @@ export default async function Home() {
   }));
   // Sadece ana siteler (başka bir sitenin içinde olmayanlar); sayılarına alt siteler dahil
   // Henüz firması olmayan siteler anasayfada gösterilmez (hepsi "Tüm sanayi siteleri" sayfasında)
-  const sanayiSiteleri = tumSiteler.filter((s) => s.ustId === null && s.toplamFirma > 0).slice(0, ANASAYFA_SITE_SAYISI);
+  // En çok firması olan 20 site seçilir, alfabetik sırayla gösterilir
+  const sanayiSiteleri = tumSiteler
+    .filter((s) => s.ustId === null && s.toplamFirma > 0)
+    .sort((a, b) => b.toplamFirma - a.toplamFirma)
+    .slice(0, ANASAYFA_SITE_SAYISI)
+    .sort((a, b) => a.name.localeCompare(b.name, "tr"));
   const ozelFirmalar = [...(tumSponsorlar || [])].sort(() => Math.random() - 0.5).slice(0, 6);
 
   return (

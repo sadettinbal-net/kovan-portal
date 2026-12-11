@@ -51,7 +51,7 @@ export default async function Sidebar({ il, ilce, ekReklamSayisi = 0, ekReklamKo
   // "Sanayi Sitesi Yönetimi" her sitenin kategori listesinde en üstte durur
   const YONETIM = "SANAYİ SİTESİ YÖNETİMİ";
   const tumKategoriler = Array.from(new Set(firmalar.map((f) => f.sektor).filter(Boolean) as string[])).sort(
-    (a, b) => Number(b === YONETIM) - Number(a === YONETIM) || (a < b ? -1 : a > b ? 1 : 0)
+    (a, b) => Number(b === YONETIM) - Number(a === YONETIM) || a.localeCompare(b, "tr")
   );
 
   return (

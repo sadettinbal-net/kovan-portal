@@ -39,10 +39,11 @@ export function ortakTipler(tip: KategoriTipi): KategoriTipi[] {
   return [tip];
 }
 
+// Kategoriler her yerde alfabetik (Türkçe sıralama) gösterilir; sira alanı artık sıralamada kullanılmıyor
 const sirala = (a: FirmaKategorisi, b: FirmaKategorisi) =>
-  TIP_SIRASI.indexOf(a.tip) - TIP_SIRASI.indexOf(b.tip) || a.sira - b.sira || a.ad.localeCompare(b.ad, 'tr');
+  TIP_SIRASI.indexOf(a.tip) - TIP_SIRASI.indexOf(b.tip) || a.ad.localeCompare(b.ad, 'tr');
 
-// Aktif kategoriler; tip, sıra ve ada göre sıralı
+// Aktif kategoriler; tipe, sonra ada göre alfabetik
 export async function aktifKategoriler(db: SupabaseClient): Promise<FirmaKategorisi[]> {
   const { data } = await db.from('firma_kategorileri').select('id, ad, tip, ust_kategori_id, sira, aktif').eq('aktif', true);
   return ((data || []) as FirmaKategorisi[]).sort(sirala);

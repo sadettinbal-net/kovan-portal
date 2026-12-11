@@ -184,7 +184,7 @@ export type KategoriKarti = {
   ikon: string[];
   firmaSayisi: number;
   kategoriSayisi: number;
-  // En kalabalık alt kategoriler (firma sayısına göre)
+  // Alt kategoriler (alfabetik)
   etiketler: { anahtar: string; ad: string; firmaSayisi: number; url: string }[];
   // Kart resmi için sırayla denenecek kategori adları (ilk resmi olan kullanılır)
   resimAdaylari: string[];
@@ -199,7 +199,7 @@ export function sanayiKartlari(kategoriler: FirmaKategorisi[], sayilar: Map<numb
     const liste = grubunKategorileri(g, kategoriler)
       .map((k) => ({ ...k, adet: sayilar.get(k.id) ?? 0 }))
       .filter((k) => k.adet > 0)
-      .sort((a, b) => b.adet - a.adet);
+      .sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
     const secili = kategoriler.find((k) => k.id === g.resimKategoriId);
     return {
       anahtar: g.slug,
@@ -213,7 +213,7 @@ export function sanayiKartlari(kategoriler: FirmaKategorisi[], sayilar: Map<numb
     };
   })
     .filter((k) => k.firmaSayisi > 0)
-    .sort((a, b) => b.firmaSayisi - a.firmaSayisi);
+    .sort((a, b) => a.ad.localeCompare(b.ad, "tr")); // kartlar alfabetik
 }
 
 /** Sanayi Dışı / Kurumsal sekmeleri: her ana kategori bir kart (sayısına kendisi + alt kategorileri dahil). */
@@ -231,7 +231,7 @@ export function anaKategoriKartlari(
         .filter((a) => a.ust_kategori_id === ana.id)
         .map((a) => ({ ...a, adet: sayilar.get(a.id) ?? 0 }))
         .filter((a) => a.adet > 0)
-        .sort((a, b) => b.adet - a.adet);
+        .sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
       const ikon = AD_IKONLARI.find(([desen]) => desen.test(ana.ad))?.[1] ?? "dukkan";
       return {
         anahtar: String(ana.id),
@@ -245,5 +245,5 @@ export function anaKategoriKartlari(
       };
     })
     .filter((k) => k.firmaSayisi > 0)
-    .sort((a, b) => b.firmaSayisi - a.firmaSayisi);
+    .sort((a, b) => a.ad.localeCompare(b.ad, "tr")); // kartlar alfabetik
 }
