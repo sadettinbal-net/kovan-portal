@@ -130,7 +130,7 @@ export const KATEGORI_GRUPLARI: SanayiGrubu[] = [
   {
     slug: "oto-tamir-bakim",
     ad: "Oto Tamir & Bakım",
-    kategoriIdleri: [59, 36, 41, 30, 23, 28, 32, 43, 49, 44, 33, 26, 24, 39, 31, 42, 37, 13, 25, 35, 38, 47, 50, 2, 58, 45, 14, 22, 55, 4, 34],
+    kategoriIdleri: [59, 36, 41, 30, 23, 28, 32, 43, 49, 44, 33, 26, 24, 39, 31, 42, 37, 13, 25, 35, 38, 47, 50, 2, 58, 45, 14, 22, 55, 4, 34, 322],
     resimKategoriId: 41,
     ikon: "anahtar",
   },
@@ -139,12 +139,15 @@ export const KATEGORI_GRUPLARI: SanayiGrubu[] = [
   {
     slug: "imalat-makina",
     ad: "İmalat & Makina",
-    kategoriIdleri: [1, 17, 48, 57, 7, 267, 9, 5, 258, 56, 263, 257],
+    kategoriIdleri: [1, 17, 48, 57, 7, 267, 9, 5, 258, 56, 263, 257, 323],
     resimKategoriId: 57,
     ikon: "disli",
   },
   { slug: "hirdavat-elektrik", ad: "Hırdavat & Elektrik", kategoriIdleri: [12, 18, 11], resimKategoriId: 12, ikon: "simsek" },
   { slug: "sosyal-tesisler", ad: "Sosyal Tesisler", kategoriIdleri: [53], resimKategoriId: 53, ikon: "fincan" },
+  // "Diğer Firmalar"dan ayrı kartlara alınanlar
+  { slug: "reklamcilik-tanitim", ad: "Reklamcılık & Tanıtım Ürünleri", kategoriIdleri: [318], resimKategoriId: 318, ikon: "ekran" },
+  { slug: "traktor", ad: "Traktör Satış & Servis", kategoriIdleri: [324, 325], resimKategoriId: 324, ikon: "araba" },
   // Sanayi sitesinde olup meslek kategorisi belli olmayan firmalar; gruba yazılmamış yeni kategoriler de buraya düşer
   { slug: DIGER_SLUG, ad: "Diğer Firmalar", kategoriIdleri: [10], resimKategoriId: 10, ikon: "dukkan" },
   {
